@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MAIN & BACK SIDE GATES — 3D Architectural CAD / BIM Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Instant-booting Three.js r128 + OrbitControls (No Babel or external React compiler overhead) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      touch-action: none;
+    }
+    .font-mono-cad {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom blueprint range slider */
+    input[type="range"].cad-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 7px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      outline: none;
+    }
+    input[type="range"].cad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+    input[type="range"].cad-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+    .code-selectable {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="relative w-full h-full overflow-hidden bg-slate-950">
+    <!-- 3D WebGL Canvas Mount -->
+    <div id="canvas-container" class="absolute inset-0 w-full h-full"></div>
+
+    <!-- Instant Boot Status Overlay (hidden immediately on first WebGL frame) -->
+    <div id="boot-overlay" class="absolute inset-0 flex items-center justify-center bg-slate-950 z-50 pointer-events-none">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl px-6 py-4 shadow-2xl text-center">
+        <div class="text-sm font-bold text-sky-400">Initializing 3D CAD Viewport...</div>
+        <div class="text-xs text-slate-400 mt-1 font-mono-cad">BACK SIDE GATE (1700mm) & FRONT SIDE GATE (2000mm)</div>
+      </div>
+    </div>
+
+    <!-- TOP HUD: Blueprint Header, Gate Switcher, Camera Presets & Source Code Button -->
+    <header class="absolute top-0 left-0 right-0 z-20 pointer-events-none px-3 pt-3 sm:px-5 sm:pt-4 flex flex-col gap-2">
+      <!-- Row 1: Title Block & Action Pills -->
+      <div class="flex items-start sm:items-center justify-between gap-2">
+        <!-- Architectural Title Card -->
+        <div class="pointer-events-auto bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl px-3.5 py-2 shadow-lg flex items-center gap-2.5">
+          <div id="header-indicator" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] shrink-0"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="header-title" class="text-xs sm:text-sm font-bold tracking-wide text-slate-100 uppercase">
+                BACK SIDE GATE (REAR)
+              </h1>
+              <span class="font-mono-cad text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                1:1 BIM
+              </span>
+            </div>
+            <p id="header-subtitle" class="font-mono-cad text-[10px] sm:text-[11px] text-slate-400">
+              OPENING 1700mm (1200+500) • H 2300/3700mm • 30mm RECESS
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Dimensions, X-Ray, Reset & Source Code Modal -->
+        <div class="pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end">
+          <button
+            id="btn-dims"
+            type="button"
+            class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-md bg-sky-600 border-sky-500 text-white"
+            title="Toggle 3D Millimeter Dimensions"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span class="hidden md:inline">Dimensions</span>
+          </button>
+
+          <button
+            id="btn-xray"
+            type="button"
+            class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-md bg-slate-900/90 border-slate-700 text-slate-300 hover:bg-slate-800"
+            title="Toggle X-Ray Concrete Transparency"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <span class="hidden md:inline">X-Ray</span>
+          </button>
+
+          <button
+            id="btn-reset"
+            type="button"
+            class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-md bg-slate-900/90 border-slate-700 text-slate-300 hover:bg-slate-800"
+            title="Reset Camera & Gate Swing"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden md:inline">Reset</span>
+          </button>
+
+          <button
+            id="btn-open-code"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shadow-md bg-indigo-600/90 hover:bg-indigo-500 border-indigo-400/60 text-white"
+            title="View or Copy Standalone HTML Source Code"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+            <span>Source Code</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Segmented Gate Switcher + Camera Presets -->
+      <div class="pointer-events-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- Segmented Pill Bar -->
+        <div id="gate-mode-bar" class="flex items-center bg-slate-900/95 backdrop-blur-md p-1 rounded-full border border-slate-700 shadow-lg">
+          <button data-mode="rear" class="mode-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-emerald-600 text-white shadow">
+            Rear Gate (1700)
+          </button>
+          <button data-mode="front" class="mode-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white">
+            Front Gate (2000)
+          </button>
+          <button data-mode="both" class="mode-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white">
+            Both Gates
+          </button>
+        </div>
+
+        <!-- Camera Preset Buttons -->
+        <div id="preset-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button data-preset="iso" class="preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-sky-500 text-slate-950 border-sky-400 shadow">
+            3D Iso
+          </button>
+          <button data-preset="front" class="preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-900/90 text-slate-300 border-slate-700 hover:border-slate-500">
+            Front Elev
+          </button>
+          <button data-preset="plan" class="preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-900/90 text-slate-300 border-slate-700 hover:border-slate-500">
+            Plan (Top)
+          </button>
+          <button data-preset="recess" class="preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-900/90 text-slate-300 border-slate-700 hover:border-slate-500">
+            Header & 30mm Recess
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BOTTOM CONTROL BAR: Gate Leaf Swing Slider (Default View) -->
+    <div id="swing-panel" class="absolute bottom-4 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-lg z-20 pointer-events-auto">
+      <div class="bg-slate-900/92 backdrop-blur-md border border-slate-700/90 rounded-2xl p-3.5 shadow-2xl">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-200">Gate Leaf Swing</span>
+            <span id="angle-readout" class="font-mono-cad text-xs font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">
+              0°
+            </span>
+          </div>
+          <button
+            id="btn-toggle-gate"
+            type="button"
+            class="px-3 py-1 rounded-lg text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white transition-colors"
+          >
+            Swing Open (85°)
+          </button>
+        </div>
+
+        <input
+          id="gate-slider"
+          type="range"
+          min="0"
+          max="90"
+          step="1"
+          value="0"
+          class="w-full cad-slider"
+          aria-label="Gate Swing Angle"
+        />
+
+        <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Tap any 3D part for BIM specs & datum</span>
+          <span class="font-mono-cad text-slate-500">1-Finger Orbit • 2-Finger Pan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM BIM SPECIFICATION CARD (Appears when user taps any 3D structural element) -->
+    <div id="inspector-panel" class="hidden absolute bottom-0 left-0 right-0 sm:bottom-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-xl z-30 pointer-events-auto">
+      <div class="bg-slate-900/98 backdrop-blur-xl border-t sm:border border-sky-500/60 rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="insp-code" class="font-mono-cad text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">
+                CODE
+              </span>
+              <span class="text-[11px] text-slate-400 font-medium">BIM Component Inspector</span>
+            </div>
+            <h2 id="insp-name" class="text-base sm:text-lg font-bold text-white leading-snug">
+              Component Name
+            </h2>
+          </div>
+
+          <button
+            id="btn-close-inspector"
+            type="button"
+            class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition-colors shrink-0"
+            aria-label="Close BIM Card"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+              Dimensions (W × H × D)
+            </div>
+            <div id="insp-dims" class="font-mono-cad text-xs sm:text-sm font-bold text-sky-400 mt-0.5">
+              —
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+              Datum Coordinates (X, Y, Z)
+            </div>
+            <div id="insp-datum" class="font-mono-cad text-xs sm:text-sm font-bold text-emerald-400 mt-0.5">
+              —
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+            Material & Architectural Note
+          </div>
+          <div id="insp-material" class="text-xs text-slate-200 font-semibold mt-0.5">
+            —
+          </div>
+          <p id="insp-notes" class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+            —
+          </p>
+        </div>
+
+        <!-- Inline Gate Swing Control -->
+        <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-300 font-semibold">
+            Swing: <strong id="insp-angle-readout" class="font-mono-cad text-sky-400">0°</strong>
+          </span>
+          <input
+            id="insp-gate-slider"
+            type="range"
+            min="0"
+            max="90"
+            value="0"
+            class="flex-1 max-w-[180px] cad-slider"
+          />
+          <button
+            id="insp-btn-toggle"
+            type="button"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white"
+          >
+            Open
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOURCE CODE VIEWER / COPY MODAL -->
+    <div id="code-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 pointer-events-auto">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/60">
+          <div>
+            <h3 class="text-sm font-bold text-white">Standalone HTML Source Code</h3>
+            <p class="font-mono-cad text-[11px] text-slate-400">main_and_back_side_gates_3d.html</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-copy-code"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+            >
+              Copy All Code
+            </button>
+            <button
+              id="btn-close-code"
+              type="button"
+              class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600"
+              aria-label="Close Source Modal"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="p-3 flex-1 overflow-hidden flex flex-col">
+          <textarea
+            id="source-code-textarea"
+            readonly
+            class="code-selectable w-full h-full flex-1 bg-slate-950 text-sky-300 font-mono-cad text-[11px] leading-relaxed p-3 rounded-xl border border-slate-800 focus:outline-none resize-none"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. ARCHITECTURAL BIM SPECIFICATION METADATA (VERIFIED CAD DRAWINGS)
+      // =======================================================================
+      const BIM_SPECS = {
+        // --- BACK SIDE GATE (REAR GATE - F Rear Fate.png) ---
+        rearLeftColumn: {
+          code: 'R-COL-NEW-01',
+          name: 'Rear Gate — Left Column (Typical to Existing Detail)',
+          dimensions: '300 × 2300 × 300 mm (Freestanding End Pier)',
+          datum: 'X: 0 to +300 | Y: 0 to +2300 | Z: -150 to +150 mm',
+          material: 'Architectural Concrete Blockwork & Smooth Stucco Finish',
+          notes: 'Per CAD note: "Column detail must be typical to the existing one." 300 × 300 mm square shaft rising from FFL Y=0 to Y=+2300 mm.'
+        },
+        rearCapitalNeck: {
+          code: 'R-CAP-150+125',
+          name: 'Rear Gate — Stepped Column Capital (150 mm) & Neck (125 mm)',
+          dimensions: 'Capital: 450/500 × 150 mm | Upper Neck: 300 × 125 × 300 mm',
+          datum: 'Y: +2300 to +2450 (Capital) | Y: +2450 to +2575 mm (Neck)',
+          material: 'Precast / Molded Architectural Concrete Cornice & Neck',
+          notes: 'Two-tier stepped capital band (150 mm) above the 2300 mm gate top, followed by a 125 mm upper pier neck supporting the 300 mm canopy lintel.'
+        },
+        rearCanopyHeader: {
+          code: 'R-HDR-300-WING',
+          name: 'Rear Gate — Winglet Canopy Header (120 + 30 + 150 = 300 mm)',
+          dimensions: '2500 × 300 × 550 mm (100 mm Winglet Overhang Each Side)',
+          datum: 'X: -100 to +2400 | Y: +2575 to +2875 mm (Top Elev. +2875 mm)',
+          material: 'Reinforced Concrete Two-Tier Canopy with 30 mm Shadow Recess',
+          notes: '300 mm total depth: 120 mm upper fascia band + 30 mm recessed horizontal shadow groove (30 mm deep) + 150 mm lower fascia band.'
+        },
+        rearPrimaryLeaf: {
+          code: 'R-GT-1200',
+          name: 'Rear Gate — Left Primary Leaf (1200 mm)',
+          dimensions: '1200 × 2270 × 50 mm (30 mm FFL Clearance)',
+          datum: 'X: +300 to +1500 | Y: +30 to +2300 | Z: -25 to +25 mm',
+          material: 'Steel RHS Frame with Vertical Teak/Mahogany Wood Slats',
+          notes: 'Hinged at X = +300 mm (swings inward -Z). Features vertical timber battens, perimeter steel frame, and brushed stainless vertical bar pull handle.'
+        },
+        rearSecondaryLeaf: {
+          code: 'R-GT-500',
+          name: 'Rear Gate — Right Secondary Leaf (500 mm)',
+          dimensions: '500 × 2270 × 50 mm (30 mm FFL Clearance)',
+          datum: 'X: +1500 to +2000 | Y: +30 to +2300 | Z: -25 to +25 mm',
+          material: 'Steel RHS Frame with Vertical Teak/Mahogany Wood Slats',
+          notes: 'Hinged at X = +2000 mm (swings inward -Z). Completes the 1700 mm clear rear gate opening.'
+        },
+        rearRightColumn: {
+          code: 'R-COL-EX-02',
+          name: 'Rear Gate — Right Existing Column & Intercom Station',
+          dimensions: '300 × 2300 × 300 mm (with Flush Intercom & Bell Plates)',
+          datum: 'X: +2000 to +2300 | Y: 0 to +2300 | Z: -150 to +150 mm',
+          material: 'Existing Masonry Pier with Brushed Steel Intercom & Push-Button',
+          notes: 'Existing 300 × 300 mm column supporting the right gate hinge, intercom/bell plates on the front face, and right boundary wall.'
+        },
+        rearBoundaryWall: {
+          code: 'R-WALL-2300',
+          name: 'Rear Gate — Right Perimeter Boundary Wall',
+          dimensions: '1200 × 2300 × 200 mm (Top Coping Elev. +2300 mm)',
+          datum: 'X: +2300 to +3500 | Y: 0 to +2300 | Z: -100 to +100 mm',
+          material: 'Plastered Concrete Block Wall with Projected Top Coping Band',
+          notes: 'Connects flush to the right side of the existing column at elevation +2300 mm.'
+        },
+
+        // --- FRONT SIDE GATE (MAIN GATE - F Front Gate.png) ---
+        frontLeftColumn: {
+          code: 'F-COL-NEW-01',
+          name: 'Front Gate — Left Column with House Numbers "2 5 2 5 8"',
+          dimensions: '300 × 2300 × 300 mm (Typical to Existing Detail)',
+          datum: 'X: 0 to +300 | Y: 0 to +2300 | Z: -150 to +150 mm',
+          material: 'Architectural Concrete Pier with Vertical Signage "2 5 2 5 8"',
+          notes: '300 × 300 mm pier matching existing column detail; features vertical house numbers 2-5-2-5-8 mounted on the front face.'
+        },
+        frontCapitalNeck: {
+          code: 'F-CAP-150+250',
+          name: 'Front Gate — Stepped Column Capital (150 mm) & Neck (250 mm)',
+          dimensions: 'Capital: 450/500 × 150 mm | Upper Neck: 300 × 250 × 300 mm',
+          datum: 'Y: +2300 to +2450 (Capital) | Y: +2450 to +2700 mm (Neck)',
+          material: 'Precast / Molded Architectural Concrete Cornice & Neck',
+          notes: '150 mm two-tier stepped capital band above the 2300 mm gate top, topped by a 250 mm upper pier neck supporting the 3700 mm canopy.'
+        },
+        frontCanopyHeader: {
+          code: 'F-HDR-3700-CANOPY',
+          name: 'Front Gate — 3700 mm Overhanging Canopy Header (300 mm Thick)',
+          dimensions: '3700 × 300 × 600 mm (Symmetrical 550 mm Winglet Overhangs)',
+          datum: 'X: -550 to +3150 | Y: +2700 to +3000 mm (Top Elev. +3000 mm)',
+          material: 'Reinforced Concrete Two-Tier Canopy with 30 mm Shadow Recess',
+          notes: '3700 mm wide overhanging canopy centered over the 2600 mm pier-to-pier span (450/550 mm cantilever wings) with 120 + 30 + 150 mm fascia profile.'
+        },
+        frontPrimaryLeaf: {
+          code: 'F-GT-1300',
+          name: 'Front Gate — Left Primary Leaf (1300 mm)',
+          dimensions: '1300 × 2270 × 50 mm (30 mm FFL Clearance)',
+          datum: 'X: +300 to +1600 | Y: +30 to +2300 | Z: -25 to +25 mm',
+          material: 'Steel RHS Frame with Vertical Teak/Mahogany Wood Slats',
+          notes: 'Hinged at X = +300 mm (swings inward -Z). Features vertical timber slats and vertical brushed stainless-steel bar pull handle near the meeting stile.'
+        },
+        frontSecondaryLeaf: {
+          code: 'F-GT-700',
+          name: 'Front Gate — Right Secondary Leaf (700 mm)',
+          dimensions: '700 × 2270 × 50 mm (30 mm FFL Clearance)',
+          datum: 'X: +1600 to +2300 | Y: +30 to +2300 | Z: -25 to +25 mm',
+          material: 'Steel RHS Frame with Vertical Teak/Mahogany Wood Slats',
+          notes: 'Hinged at X = +2300 mm (swings inward -Z). Completes the 2000 mm clear front gate opening.'
+        },
+        frontRightColumn: {
+          code: 'F-COL-EX-02',
+          name: 'Front Gate — Right Existing Column & Intercom Station',
+          dimensions: '300 × 2300 × 300 mm (with Flush Intercom & Bell Plates)',
+          datum: 'X: +2300 to +2600 | Y: 0 to +2300 | Z: -150 to +150 mm',
+          material: 'Existing Masonry Pier with Brushed Steel Intercom & Push-Button',
+          notes: 'Existing 300 × 300 mm column supporting the 700 mm right leaf, intercom/bell plates, and right boundary wall.'
+        },
+        frontBoundaryWalls: {
+          code: 'F-WALL-2300',
+          name: 'Front Gate — Left & Right Perimeter Boundary Walls',
+          dimensions: '2300 mm Height × 200 mm Thick (with Top Coping Band)',
+          datum: 'Left: X -1100 to 0 | Right: X +2600 to +3700 | Y: 0 to +2300 mm',
+          material: 'Plastered Concrete Block Wall with Projected Top Coping Band',
+          notes: 'Flanking boundary walls on both sides aligned with the 2300 mm gate top datum.'
+        }
+      };
+
+      // Camera viewpoints tailored per active mode
+      const VIEW_MODES = {
+        rear: {
+          title: 'BACK SIDE GATE (REAR)',
+          subtitle: 'OPENING 1700mm (1200+500) • H 2300mm • WINGLET 120+30+150mm',
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] shrink-0',
+          btnClass: 'mode-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-emerald-600 text-white shadow',
+          presets: {
+            iso: { pos: [2.75, 2.25, 4.15], target: [1.35, 1.55, 0.0] },
+            front: { pos: [1.35, 1.55, 5.10], target: [1.35, 1.55, 0.0] },
+            plan: { pos: [1.35, 5.20, 0.35], target: [1.35, 0.20, 0.0] },
+            recess: { pos: [2.35, 2.68, 1.25], target: [1.95, 2.58, 0.08] }
+          }
+        },
+        front: {
+          title: 'FRONT SIDE GATE (MAIN)',
+          subtitle: 'CANOPY 3700mm • OPENING 2000mm (1300+700) • H 2300mm',
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)] shrink-0',
+          btnClass: 'mode-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-sky-600 text-white shadow',
+          presets: {
+            iso: { pos: [3.15, 2.35, 4.65], target: [1.30, 1.60, 0.0] },
+            front: { pos: [1.30, 1.60, 5.75], target: [1.30, 1.60, 0.0] },
+            plan: { pos: [1.30, 5.80, 0.35], target: [1.30, 0.20, 0.0] },
+            recess: { pos: [2.85, 2.75, 1.45], target: [2.45, 2.65, 0.08] }
+          }
+        },
+        both: {
+          title: 'REAR & FRONT SIDE GATES',
+          subtitle: 'SIDE-BY-SIDE • REAR (1700mm) & FRONT (2000mm / 3700mm CANOPY)',
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.8)] shrink-0',
+          btnClass: 'mode-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-indigo-600 text-white shadow',
+          presets: {
+            iso: { pos: [3.85, 2.85, 7.60], target: [3.55, 1.60, 0.0] },
+            front: { pos: [3.55, 1.65, 9.20], target: [3.55, 1.65, 0.0] },
+            plan: { pos: [3.55, 9.20, 0.45], target: [3.55, 0.20, 0.0] },
+            recess: { pos: [2.35, 2.68, 1.25], target: [1.95, 2.58, 0.08] }
+          }
+        }
+      };
+
+      // =======================================================================
+      // 2. PROCEDURAL ARCHITECTURAL TEXTURES (STUCCO, VERTICAL TEAK, SIGNAGE)
+      // =======================================================================
+      function createConcreteBlockworkTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, 512, 512);
+
+        for (let i = 0; i < 8000; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          const shade = 212 + Math.floor(Math.random() * 30);
+          ctx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 5})`;
+          ctx.fillRect(x, y, 2, 2);
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      // House Number "2 5 2 5 8" Vertical Plate Texture for Front Gate Left Column
+      function createHouseNumberTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 1024;
+        const ctx = canvas.getContext('2d');
+
+        ctx.clearRect(0, 0, 256, 1024);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 118px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const digits = ['2', '5', '2', '5', '8'];
+        digits.forEach((digit, idx) => {
+          const y = 150 + idx * 180;
+          ctx.fillText(digit, 128, y);
+        });
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // =======================================================================
+      // 3. HIGH-CONTRAST 3D CAD SPRITE LABEL GENERATOR
+      // =======================================================================
+      function createCadSprite(text, bgColor = '#0f172a', textColor = '#38bdf8', borderColor = '#0284c7') {
+        const canvas = document.createElement('canvas');
+        const dpr = 3;
+        const fontSize = 26;
+        const ctx = canvas.getContext('2d');
+        ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        const metrics = ctx.measureText(text);
+        const padX = 16;
+        const padY = 9;
+        const width = Math.ceil(metrics.width + padX * 2);
+        const height = Math.ceil(fontSize + padY * 2);
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const r = 8;
+        ctx.fillStyle = bgColor;
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(width - r, 0);
+        ctx.quadraticCurveTo(width, 0, width, r);
+        ctx.lineTo(width, height - r);
+        ctx.quadraticCurveTo(width, height, width - r, height);
+        ctx.lineTo(r, height);
+        ctx.quadraticCurveTo(0, height, 0, height - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = borderColor;
+        ctx.stroke();
+
+        ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, width / 2, height / 2 + 1);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.needsUpdate = true;
+
+        const material = new THREE.SpriteMaterial({
+          map: texture,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false
+        });
+
+        const sprite = new THREE.Sprite(material);
+        const scale = 0.00195;
+        sprite.scale.set(width * scale, height * scale, 1);
+        sprite.renderOrder = 999;
+        return sprite;
+      }
+
+      // =======================================================================
+      // 4. 3D CAD DIMENSION LINE BUILDER (EXTENSION LINES + 45° TICKS + TAG)
+      // =======================================================================
+      function createDimension3D({
+        start,
+        end,
+        label,
+        offsetDir = [0, 0, 1],
+        offsetDist = 0.24,
+        color = 0x38bdf8,
+        bgColor = '#0f172a',
+        textColor = '#38bdf8',
+        borderColor = '#0284c7',
+        tickSize = 0.030
+      }) {
+        const group = new THREE.Group();
+        const p1 = new THREE.Vector3(...start);
+        const p2 = new THREE.Vector3(...end);
+        const off = new THREE.Vector3(...offsetDir).normalize().multiplyScalar(offsetDist);
+
+        const d1 = p1.clone().add(off);
+        const d2 = p2.clone().add(off);
+
+        const mainMat = new THREE.LineBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 0.95,
+          depthTest: false
+        });
+
+        const mainLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([d1, d2]), mainMat);
+        mainLine.renderOrder = 998;
+        group.add(mainLine);
+
+        const extMat = new THREE.LineBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 0.45,
+          depthTest: false
+        });
+        const ext1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, d1]), extMat);
+        const ext2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p2, d2]), extMat);
+        ext1.renderOrder = 997;
+        ext2.renderOrder = 997;
+        group.add(ext1, ext2);
+
+        const lineDir = d2.clone().sub(d1).normalize();
+        const perpDir = new THREE.Vector3(...offsetDir).normalize();
+        const tickVec = lineDir.clone().add(perpDir).normalize().multiplyScalar(tickSize);
+
+        [d1, d2].forEach((pt) => {
+          const tick = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([pt.clone().sub(tickVec), pt.clone().add(tickVec)]),
+            mainMat
+          );
+          tick.renderOrder = 998;
+          group.add(tick);
+        });
+
+        const mid = d1.clone().add(d2).multiplyScalar(0.5);
+        const sprite = createCadSprite(label, bgColor, textColor, borderColor);
+        sprite.position.copy(mid);
+        group.add(sprite);
+
+        return group;
+      }
+
+      // =======================================================================
+      // 5. VERTICAL TEAK/MAHOGANY WOOD-SLAT GATE LEAF BUILDER
+      // Matches exact reddish-brown vertical timber slats & vertical pull handle
+      // =======================================================================
+      function buildWoodSlatGateLeaf({ widthM, hingeSide, hasPullHandle, partId, interactiveMeshes, wireframeLines }) {
+        const pivotGroup = new THREE.Group();
+        const sign = hingeSide === 'left' ? 1 : -1;
+
+        // Elevation Specs (FFL Y = 0):
+        // - Bottom clearance gap: 30 mm (Y: 0.00 to 0.03)
+        // - Gate Leaf Top Elevation: 2300 mm (Y: 0.03 to 2.30 -> H = 2.27 m)
+        const clearanceY = 0.03;
+        const leafTopY = 2.30;
+        const leafH = leafTopY - clearanceY;
+        const centerY = clearanceY + leafH / 2;
+        const frameDepth = 0.05; // 50 mm RHS perimeter frame
+        const stileW = 0.045;
+
+        const darkFrameMat = new THREE.MeshStandardMaterial({
+          color: 0x3b1206, // Deep mahogany perimeter steel/timber frame
+          roughness: 0.42,
+          metalness: 0.35
+        });
+
+        const teakSlatMatA = new THREE.MeshStandardMaterial({
+          color: 0x8b2e12, // Rich warm teak/mahogany slat tone A
+          roughness: 0.46,
+          metalness: 0.08
+        });
+
+        const teakSlatMatB = new THREE.MeshStandardMaterial({
+          color: 0x76240c, // Subtle natural timber grain variation tone B
+          roughness: 0.50,
+          metalness: 0.08
+        });
+
+        const stainlessMat = new THREE.MeshStandardMaterial({
+          color: 0xf1f5f9, // Brushed stainless steel pull handle & hinges
+          roughness: 0.22,
+          metalness: 0.90
+        });
+
+        const addPart = (w, h, d, lx, ly, lz, mat, addEdges = true) => {
+          const geom = new THREE.BoxGeometry(w, h, d);
+          const mesh = new THREE.Mesh(geom, mat);
+          mesh.position.set(sign * lx, ly, lz);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = { partId };
+          pivotGroup.add(mesh);
+          interactiveMeshes.push(mesh);
+
+          if (addEdges) {
+            const edge = new THREE.LineSegments(
+              new THREE.EdgesGeometry(geom),
+              new THREE.LineBasicMaterial({ color: 0x1c0a04, transparent: true, opacity: 0.45 })
+            );
+            edge.position.copy(mesh.position);
+            pivotGroup.add(edge);
+            wireframeLines.push(edge);
+          }
+          return mesh;
+        };
+
+        // 1. Perimeter Frame Stiles & Top/Bottom Rails
+        addPart(stileW, leafH, frameDepth, stileW / 2, centerY, 0, darkFrameMat);
+        addPart(stileW, leafH, frameDepth, widthM - stileW / 2, centerY, 0, darkFrameMat);
+        addPart(widthM - stileW * 2, stileW, frameDepth, widthM / 2, leafTopY - stileW / 2, 0, darkFrameMat);
+        addPart(widthM - stileW * 2, stileW, frameDepth, widthM / 2, clearanceY + stileW / 2, 0, darkFrameMat);
+
+        // 2. Solid Backing Core Panel (eliminates see-through gaps while giving crisp vertical batten grooves)
+        const innerW = widthM - stileW * 2;
+        const innerH = leafH - stileW * 2;
+        addPart(innerW, innerH, 0.026, widthM / 2, centerY, 0, darkFrameMat, false);
+
+        // 3. Vertical Timber Battens / Slats across both Front (+Z) and Back (-Z) faces
+        const slatPitch = 0.046; // 46 mm module per vertical plank + shadow groove
+        const slatCount = Math.max(4, Math.floor(innerW / slatPitch));
+        const actualPitch = innerW / slatCount;
+        const slatW = actualPitch * 0.84; // 16% crisp vertical shadow groove between slats
+
+        for (let i = 0; i < slatCount; i++) {
+          const sx = stileW + (i + 0.5) * actualPitch;
+          const mat = i % 2 === 0 ? teakSlatMatA : teakSlatMatB;
+          // Front & rear vertical timber battens
+          addPart(slatW, innerH, 0.011, sx, centerY, 0.018, mat, true);
+          addPart(slatW, innerH, 0.011, sx, centerY, -0.018, mat, false);
+        }
+
+        // 4. Heavy-Duty Barrel Hinges on Hinge Stile (pivot along Z = -0.024m for clean inward -Z swing)
+        [0.28, 1.16, 2.04].forEach((hy) => {
+          const hinge = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.014, 0.014, 0.09, 14),
+            stainlessMat
+          );
+          hinge.position.set(sign * 0.012, hy, -0.024);
+          hinge.userData = { partId };
+          pivotGroup.add(hinge);
+        });
+
+        // 5. Vertical Brushed Stainless-Steel Bar Pull Handle (matches CAD elevation on primary leaf)
+        if (hasPullHandle) {
+          const handleX = widthM - 0.11;
+          const handleCenterY = 1.08;
+          const handleLen = 0.62; // 620 mm vertical architectural pull bar
+          // Front & Back pull bars + standoffs
+          [0.044, -0.044].forEach((hz) => {
+            addPart(0.018, handleLen, 0.018, handleX, handleCenterY, hz, stainlessMat, false);
+            addPart(0.016, 0.016, 0.026, handleX, handleCenterY + handleLen * 0.36, hz * 0.72, stainlessMat, false);
+            addPart(0.016, 0.016, 0.026, handleX, handleCenterY - handleLen * 0.36, hz * 0.72, stainlessMat, false);
+          });
+        }
+
+        return pivotGroup;
+      }
+
+      // =======================================================================
+      // 6. SHARED COLUMN CAPITAL, NECK & TWO-TIER WINGLET CANOPY BUILDER
+      // Implements exact 150 mm Capital + 125/250 mm Neck + 300 mm (120+30+150) Header
+      // =======================================================================
+      function buildColumnCapitalAndCanopy({
+        parentGroup,
+        leftColCenterX,
+        rightColCenterX,
+        neckHeightM, // 0.125 m for Rear Gate, 0.250 m for Front Gate
+        canopyWidthM, // 2.50 m for Rear Gate, 3.70 m for Front Gate
+        canopyDepthM, // 0.55 m (Rear) / 0.60 m (Front)
+        concreteMat,
+        grooveMat,
+        capitalPartId,
+        canopyPartId,
+        interactiveMeshes,
+        wireframeLines
+      }) {
+        const addBox = (w, h, d, cx, cy, cz, mat, partId) => {
+          const geom = new THREE.BoxGeometry(w, h, d);
+          const mesh = new THREE.Mesh(geom, mat);
+          mesh.position.set(cx, cy, cz);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = { partId };
+          parentGroup.add(mesh);
+          interactiveMeshes.push(mesh);
+
+          const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(geom),
+            new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 })
+          );
+          edges.position.copy(mesh.position);
+          parentGroup.add(edges);
+          wireframeLines.push(edges);
+          return mesh;
+        };
+
+        // Base of Capital sits right at Gate Top Elevation Y = 2.30 m
+        const gateTopY = 2.30;
+
+        // 1. Stepped Two-Tier Column Capital (Total Height = 150 mm: Y = 2.30 to 2.45 m)
+        //    - Lower molding band: 420 × 75 × 420 mm (Y: 2.300 to 2.375 m)
+        //    - Upper cornice band: 480 × 75 × 480 mm (Y: 2.375 to 2.450 m)
+        [leftColCenterX, rightColCenterX].forEach((colX) => {
+          addBox(0.42, 0.075, 0.42, colX, gateTopY + 0.0375, 0, concreteMat, capitalPartId);
+          addBox(0.48, 0.075, 0.48, colX, gateTopY + 0.1125, 0, concreteMat, capitalPartId);
+
+          // 2. Upper Pier Neck above Capital (125 mm Rear / 250 mm Front, 300 × 300 mm section)
+          const neckStartY = gateTopY + 0.15;
+          addBox(0.30, neckHeightM, 0.30, colX, neckStartY + neckHeightM / 2, 0, concreteMat, capitalPartId);
+        });
+
+        // 3. Overhanging Winglet Canopy Header (Total Thickness = 300 mm = 150 + 30 + 120 mm)
+        const canopyCenterX = (leftColCenterX + rightColCenterX) / 2;
+        const canopySoffitY = gateTopY + 0.15 + neckHeightM;
+
+        //    - Lower Fascia Tier: 150 mm high (full canopyWidthM × canopyDepthM)
+        const lowerTierH = 0.15;
+        addBox(
+          canopyWidthM,
+          lowerTierH,
+          canopyDepthM,
+          canopyCenterX,
+          canopySoffitY + lowerTierH / 2,
+          0,
+          concreteMat,
+          canopyPartId
+        );
+
+        //    - Middle 30 mm Recessed Shadow Groove: 30 mm high, recessed 30 mm inward on all 4 sides
+        const grooveH = 0.03;
+        const recessInset = 0.03; // 30 mm recess on front, back, left & right ends
+        addBox(
+          canopyWidthM - recessInset * 2,
+          grooveH,
+          canopyDepthM - recessInset * 2,
+          canopyCenterX,
+          canopySoffitY + lowerTierH + grooveH / 2,
+          0,
+          grooveMat,
+          canopyPartId
+        );
+
+        //    - Upper Fascia Tier: 120 mm high (full canopyWidthM × canopyDepthM)
+        const upperTierH = 0.12;
+        addBox(
+          canopyWidthM,
+          upperTierH,
+          canopyDepthM,
+          canopyCenterX,
+          canopySoffitY + lowerTierH + grooveH + upperTierH / 2,
+          0,
+          concreteMat,
+          canopyPartId
+        );
+
+        return {
+          canopySoffitY,
+          canopyTopY: canopySoffitY + 0.30,
+          canopyCenterX
+        };
+      }
+
+      // Helper to build Intercom & Bell Push-Button Plate on Existing Right Column
+      function addIntercomUnit(parentGroup, colFrontX, colFrontZ, partId, interactiveMeshes) {
+        const plateMat = new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          roughness: 0.25,
+          metalness: 0.85
+        });
+        const screenMat = new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          roughness: 0.2,
+          metalness: 0.5
+        });
+
+        // Intercom screen module (left)
+        const unit1 = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.15, 0.014), plateMat);
+        unit1.position.set(colFrontX - 0.048, 1.48, colFrontZ + 0.007);
+        unit1.userData = { partId };
+        parentGroup.add(unit1);
+        interactiveMeshes.push(unit1);
+
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.095, 0.016), screenMat);
+        screen.position.set(colFrontX - 0.048, 1.49, colFrontZ + 0.008);
+        screen.userData = { partId };
+        parentGroup.add(screen);
+
+        // Bell push-button module (right)
+        const unit2 = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.15, 0.014), plateMat);
+        unit2.position.set(colFrontX + 0.042, 1.48, colFrontZ + 0.007);
+        unit2.userData = { partId };
+        parentGroup.add(unit2);
+        interactiveMeshes.push(unit2);
+      }
+
+      // =======================================================================
+      // 7. MAIN SCENE INITIALIZATION (Executes Immediately on DOM Ready)
+      // =======================================================================
+      function initApp() {
+        const container = document.getElementById('canvas-container');
+        const bootOverlay = document.getElementById('boot-overlay');
+        if (!container || typeof THREE === 'undefined') return;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b1120);
+        scene.fog = new THREE.FogExp2(0x0b1120, 0.022);
+
+        const width = container.clientWidth || window.innerWidth;
+        const height = container.clientHeight || window.innerHeight;
+        const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 95);
+        camera.position.set(...VIEW_MODES.rear.presets.iso.pos);
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          powerPreference: 'high-performance'
+        });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        if (bootOverlay) bootOverlay.style.display = 'none';
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.target.set(...VIEW_MODES.rear.presets.iso.target);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.minDistance = 0.45;
+        controls.maxDistance = 22;
+        controls.maxPolarAngle = Math.PI * 0.495;
+        controls.update();
+
+        let cameraTween = null;
+        controls.addEventListener('start', () => {
+          cameraTween = null;
+        });
+
+        // Studio Lighting
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.95);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1.08);
+        sunLight.position.set(5.5, 8.5, 7.0);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 28;
+        const d = 8.0;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.42);
+        rimLight.position.set(-4.5, 3.5, -4.5);
+        scene.add(rimLight);
+
+        // CAD Ground Grid at FFL Y = 0
+        const gridHelper = new THREE.GridHelper(22, 88, 0x1e293b, 0x162032);
+        gridHelper.position.set(3.5, 0, 0);
+        scene.add(gridHelper);
+
+        const groundPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(34, 34),
+          new THREE.MeshStandardMaterial({
+            color: 0x0f172a,
+            roughness: 0.92,
+            metalness: 0.08
+          })
+        );
+        groundPlane.rotation.x = -Math.PI / 2;
+        groundPlane.position.y = -0.001;
+        groundPlane.receiveShadow = true;
+        scene.add(groundPlane);
+
+        // =====================================================================
+        // 8. BUILD BOTH GATE ASSEMBLIES (1 UNIT = 1 METER, DATUM Y = 0 AT FFL)
+        // =====================================================================
+        const stuccoTex = createConcreteBlockworkTexture();
+        const interactiveMeshes = [];
+        const wireframeLines = [];
+
+        const concreteMat = new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          map: stuccoTex,
+          roughness: 0.78,
+          metalness: 0.04
+        });
+
+        const grooveMat = new THREE.MeshStandardMaterial({
+          color: 0x94a3b8,
+          roughness: 0.65,
+          metalness: 0.15
+        });
+
+        function createStructuralBox(parentGroup, w, h, d, cx, cy, cz, mat, partId) {
+          const geom = new THREE.BoxGeometry(w, h, d);
+          const mesh = new THREE.Mesh(geom, mat);
+          mesh.position.set(cx, cy, cz);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.userData = { partId };
+          parentGroup.add(mesh);
+          interactiveMeshes.push(mesh);
+
+          const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(geom),
+            new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 })
+          );
+          edges.position.copy(mesh.position);
+          parentGroup.add(edges);
+          wireframeLines.push(edges);
+          return mesh;
+        }
+
+        // ---------------------------------------------------------------------
+        // ASSEMBLY A: BACK SIDE GATE (REAR GATE — F Rear Fate.png)
+        // Left Col (300) | 1200 Leaf + 500 Leaf (1700 Opening) | Right Existing Col (300) + Right Boundary Wall
+        // ---------------------------------------------------------------------
+        const rearGateRoot = new THREE.Group();
+        scene.add(rearGateRoot);
+
+        const rearDatumDot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.024, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0x10b981 })
+        );
+        rearDatumDot.position.set(0, 0.005, 0.15);
+        rearGateRoot.add(rearDatumDot);
+
+        const rearTitleSprite = createCadSprite('BACK SIDE GATE (REAR) — 1700mm OPENING', '#064e3b', '#6ee7b7', '#10b981');
+        rearTitleSprite.position.set(1.15, 3.22, 0);
+        rearGateRoot.add(rearTitleSprite);
+
+        // 1. Flanking Columns: Left (X: 0..0.30 m) & Right Existing (X: 2.00..2.30 m)
+        createStructuralBox(rearGateRoot, 0.30, 2.30, 0.30, 0.15, 1.15, 0, concreteMat, 'rearLeftColumn');
+        createStructuralBox(rearGateRoot, 0.30, 2.30, 0.30, 2.15, 1.15, 0, concreteMat, 'rearRightColumn');
+        addIntercomUnit(rearGateRoot, 2.15, 0.15, 'rearRightColumn', interactiveMeshes);
+
+        // 2. Right Boundary Wall + Top Coping (X: 2.30..3.40 m, Y: 0..2.30 m)
+        createStructuralBox(rearGateRoot, 1.10, 2.22, 0.20, 2.85, 1.11, 0, concreteMat, 'rearBoundaryWall');
+        createStructuralBox(rearGateRoot, 1.12, 0.08, 0.24, 2.85, 2.26, 0, concreteMat, 'rearBoundaryWall');
+
+        // 3. Stepped Capital (150 mm) + Neck (125 mm) + Two-Tier Winglet Canopy Header (120 + 30 + 150 = 300 mm)
+        const rearHeaderInfo = buildColumnCapitalAndCanopy({
+          parentGroup: rearGateRoot,
+          leftColCenterX: 0.15,
+          rightColCenterX: 2.15,
+          neckHeightM: 0.125, // 125 mm neck shown in Rear Gate drawing
+          canopyWidthM: 2.50, // 100 mm winglet overhang past both 300 mm piers (2300 + 200 = 2500 mm)
+          canopyDepthM: 0.54,
+          concreteMat,
+          grooveMat,
+          capitalPartId: 'rearCapitalNeck',
+          canopyPartId: 'rearCanopyHeader',
+          interactiveMeshes,
+          wireframeLines
+        });
+
+        // 4. Rear Vertical Wood-Slat Gate Leaves (1200 mm Primary Left + 500 mm Secondary Right)
+        const rearPrimaryLeafPivot = buildWoodSlatGateLeaf({
+          widthM: 1.196,
+          hingeSide: 'left',
+          hasPullHandle: true,
+          partId: 'rearPrimaryLeaf',
+          interactiveMeshes,
+          wireframeLines
+        });
+        rearPrimaryLeafPivot.position.set(0.302, 0, 0);
+        rearGateRoot.add(rearPrimaryLeafPivot);
+
+        const rearSecondaryLeafPivot = buildWoodSlatGateLeaf({
+          widthM: 0.496,
+          hingeSide: 'right',
+          hasPullHandle: false,
+          partId: 'rearSecondaryLeaf',
+          interactiveMeshes,
+          wireframeLines
+        });
+        rearSecondaryLeafPivot.position.set(1.998, 0, 0);
+        rearGateRoot.add(rearSecondaryLeafPivot);
+
+        // Rear Gate 3D CAD Dimension Lines (exact callouts from F Rear Fate.png)
+        const rearDimensionsGroup = new THREE.Group();
+        rearGateRoot.add(rearDimensionsGroup);
+
+        // Bottom Leaf Widths: 1200 & 500
+        rearDimensionsGroup.add(
+          createDimension3D({
+            start: [0.30, 0.01, 0.15],
+            end: [1.50, 0.01, 0.15],
+            label: '1200',
+            offsetDir: [0, 0, 1],
+            offsetDist: 0.32,
+            color: 0x34d399,
+            textColor: '#6ee7b7',
+            borderColor: '#10b981'
+          })
+        );
+        rearDimensionsGroup.add(
+          createDimension3D({
+            start: [1.50, 0.01, 0.15],
+            end: [2.00, 0.01, 0.15],
+            label: '500',
+            offsetDir: [0, 0, 1],
+            offsetDist: 0.32,
+            color: 0x34d399,
+            textColor: '#6ee7b7',
+            borderColor: '#10b981'
+          })
+        );
+
+        // Gate Height: 2300
+        rearDimensionsGroup.add(
+          createDimension3D({
+            start: [-0.01, 0.0, 0.15],
+            end: [-0.01, 2.30, 0.15],
+            label: '2300',
+            offsetDir: [-1, 0, 0],
+            offsetDist: 0.28,
+            color: 0x34d399,
+            textColor: '#6ee7b7',
+            borderColor: '#10b981'
+          })
+        );
+
+        // Upper Neck: 125
+        rearDimensionsGroup.add(
+          createDimension3D({
+            start: [2.30, 2.45, 0.15],
+            end: [2.30, 2.575, 0.15],
+            label: '125',
+            offsetDir: [0, 0, 1],
+            offsetDist: 0.24,
+            color: 0xfbbf24,
+            textColor: '#fcd34d',
+            borderColor: '#d97706',
+            tickSize: 0.02
+          })
+        );
+
+        // Canopy Header Breakdown: 120 (upper fascia), 30 (recessed shadow groove), 300 (total canopy height)
+        const rSoffit = rearHeaderInfo.canopySoffitY;
+        const rTop = rearHeaderInfo.canopyTopY;
+
+        rearDimensionsGroup.add(
+          createDimension3D({
+            start: [1.15, rTop - 0.12, 0.27],
+            end: [1.15, rTop, 0.27],
+            label: '120',
+            offsetDir: [0, 0, 1],
+            offsetDist: 0.22,
+            color: 0x38bdf8,
+            textColor: '#38bdf8',
+            borderColor: '#0284c7',
+            tickSize: 0.02
+          })
+        );
+        rearDimensionsGroup.add(
+          createDimension3D({
+            start: [2.40, rSoffit + 0.15, 0.27],
+            end: [2.40, rSoffit + 0.18, 0.27],
+            label: '30',
+            offsetDir: [1, 0, 0],
+            offsetDist: 0.24,
+            color: 0xf59e0b,
+            bgColor: '#451a03',
+            textColor: '#fcd34d',
+            borderColor: '#f59e0b',
+            tickSize: 0.016
+          })
+        );
+        rearDimensionsGroup.add(
+          createDimension3D({
+            start: [2.40, rSoffit, 0.27],
+            end: [2.40, rTop, 0.27],
+            label: '300',
+            offsetDir: [1, 0, 0],
+            offsetDist: 0.56,
+            color: 0xa78bfa,
+            textColor: '#c4b5fd',
+            borderColor: '#8b5cf6',
+            tickSize: 0.024
+          })
+        );
+
+        // ---------------------------------------------------------------------
+        // ASSEMBLY B: FRONT SIDE GATE (MAIN GATE — F Front Gate.png)
+        // Left Col (300, "2 5 2 5 8") | 1300 Leaf + 700 Leaf (2000 Opening) | Right Existing Col (300) + Flanking Walls + 3700 Canopy
+        // ---------------------------------------------------------------------
+        const frontGateRoot = new THREE.Group();
+        scene.add(frontGateRoot);
+
+        const frontDatumDot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.024, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+        );
+        frontDatumDot.position.set(0, 0.005, 0.15);
+        frontGateRoot.add(frontDatumDot);
+
+        const frontTitleSprite = createCadSprite('FRONT SIDE GATE — 3700mm CANOPY / 2000mm OPENING', '#0c4a6e', '#7dd3fc', '#0284c7');
+        frontTitleSprite.position.set(1.30, 3.45, 0);
+        frontGateRoot.add(frontTitleSprite);
+
+        // 1. Flanking Columns: Left (X: 0..0.30 m) & Right Existing (X: 2.30..2.60 m)
+        createStructuralBox(frontGateRoot, 0.30, 2.30, 0.30, 0.15, 1.15, 0, concreteMat, 'frontLeftColumn');
+        createStructuralBox(frontGateRoot, 0.30, 2.30, 0.30, 2.45, 1.15, 0, concreteMat, 'frontRightColumn');
+
+        // Vertical House Number "2 5 2 5 8" on Front Face of Left Column
+        const numTex = createHouseNumberTexture();
+        const numPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.18, 1.25),
+          new THREE.MeshBasicMaterial({ map: numTex, transparent: true })
+        );
+        numPlane.position.set(0.15, 1.22, 0.152);
+        numPlane.userData = { partId: 'frontLeftColumn' };
+        frontGateRoot.add(numPlane);
+
+        // Intercom & Bell Plates on Right Existing Column
+        addIntercomUnit(frontGateRoot, 2.45, 0.15, 'frontRightColumn', interactiveMeshes);
+
+        // 2. Left & Right Flanking Boundary Walls (Y: 0..2.30 m)
+        createStructuralBox(frontGateRoot, 1.00, 2.22, 0.20, -0.50, 1.11, 0, concreteMat, 'frontBoundaryWalls');
+        createStructuralBox(frontGateRoot, 1.02, 0.08, 0.24, -0.50, 2.26, 0, concreteMat, 'frontBoundaryWalls');
+
+        createStructuralBox(frontGateRoot, 1.00, 2.22, 0.20, 3.10, 1.11, 0, concreteMat, 'frontBoundaryWalls');
+        createStructuralBox(frontGateRoot, 1.02, 0.08, 0.24, 3.10, 2.26, 0, concreteMat, 'frontBoundaryWalls');
+
+        // 3. Stepped Capital (150 mm) + Neck (250 mm) + 3700 mm Overhanging Canopy Header (300 mm Thick)
+        const frontHeaderInfo = buildColumnCapitalAndCanopy({
+          parentGroup: frontGateRoot,
+          leftColCenterX: 0.15,
+          rightColCenterX: 2.45,
+          neckHeightM: 0.250, // 250 mm neck shown in Front Gate drawing
+          canopyWidthM: 3.70, // 3700 mm total canopy width shown in Front Gate drawing
+          canopyDepthM: 0.60,
+          concreteMat,
+          grooveMat,
+          capitalPartId: 'frontCapitalNeck',
+          canopyPartId: 'frontCanopyHeader',
+          interactiveMeshes,
+          wireframeLines
+        });
+
+        // 4. Front Vertical Wood-Slat Gate Leaves (1300 mm Primary Left + 700 mm Secondary Right)
+        const frontPrimaryLeafPivot = buildWoodSlatGateLeaf({
+          widthM: 1.296,
+          hingeSide: 'left',
+          hasPullHandle: true,
+          partId: 'frontPrimaryLeaf',
+          interactiveMeshes,
+          wireframeLines
+        });
+        frontPrimaryLeafPivot.position.set(0.302, 0, 0);
+        frontGateRoot.add(frontPrimaryLeafPivot);
+
+        const frontSecondaryLeafPivot = buildWoodSlatGateLeaf({
+          widthM: 0.696,
+          hingeSide: 'right',
+          hasPullHandle: false,
+          partId: 'frontSecondaryLeaf',
+          interactiveMeshes,
+          wireframeLines
+        });
+        frontSecondaryLeafPivot.position.set(2.298, 0, 0);
+        frontGateRoot.add(frontSecondaryLeafPivot);
+
+        // Front Gate 3D CAD Dimension Lines (exact callouts from F Front Gate.png)
+        const frontDimensionsGroup = new THREE.Group();
+        frontGateRoot.add(frontDimensionsGroup);
+
+        // Bottom Width Chain: 300 (Col) | 1300 (Leaf 1) | 700 (Leaf 2) | 300 (Col)
+        [
+          { x1: 0.00, x2: 0.30, label: '300' },
+          { x1: 0.30, x2: 1.60, label: '1300' },
+          { x1: 1.60, x2: 2.30, label: '700' },
+          { x1: 2.30, x2: 2.60, label: '300' }
+        ].forEach((b) => {
+          frontDimensionsGroup.add(
+            createDimension3D({
+              start: [b.x1, 0.01, 0.15],
+              end: [b.x2, 0.01, 0.15],
+              label: b.label,
+              offsetDir: [0, 0, 1],
+              offsetDist: 0.32,
+              color: 0x38bdf8
+            })
+          );
+        });
+
+        // Top Canopy Width (3700) & Side Overhangs (450)
+        const fTop = frontHeaderInfo.canopyTopY;
+        frontDimensionsGroup.add(
+          createDimension3D({
+            start: [-0.55, fTop, 0.30],
+            end: [3.15, fTop, 0.30],
+            label: '3700',
+            offsetDir: [0, 1, 0],
+            offsetDist: 0.34,
+            color: 0xa78bfa,
+            textColor: '#c4b5fd',
+            borderColor: '#8b5cf6'
+          })
+        );
+        frontDimensionsGroup.add(
+          createDimension3D({
+            start: [-0.55, fTop, 0.30],
+            end: [0.00, fTop, 0.30],
+            label: '450',
+            offsetDir: [0, 1, 0],
+            offsetDist: 0.15,
+            color: 0x38bdf8,
+            tickSize: 0.022
+          })
+        );
+        frontDimensionsGroup.add(
+          createDimension3D({
+            start: [2.60, fTop, 0.30],
+            end: [3.15, fTop, 0.30],
+            label: '450',
+            offsetDir: [0, 1, 0],
+            offsetDist: 0.15,
+            color: 0x38bdf8,
+            tickSize: 0.022
+          })
+        );
+
+        // Right Gate Height (2300), Capital (150), Neck (250)
+        frontDimensionsGroup.add(
+          createDimension3D({
+            start: [2.62, 0.0, 0.15],
+            end: [2.62, 2.30, 0.15],
+            label: '2300',
+            offsetDir: [1, 0, 0],
+            offsetDist: 0.34,
+            color: 0x34d399,
+            textColor: '#6ee7b7',
+            borderColor: '#10b981'
+          })
+        );
+        frontDimensionsGroup.add(
+          createDimension3D({
+            start: [1.60, 2.30, 0.15],
+            end: [1.60, 2.45, 0.15],
+            label: '150',
+            offsetDir: [0, 0, 1],
+            offsetDist: 0.24,
+            color: 0xfbbf24,
+            textColor: '#fcd34d',
+            borderColor: '#d97706',
+            tickSize: 0.02
+          })
+        );
+        frontDimensionsGroup.add(
+          createDimension3D({
+            start: [1.60, 2.45, 0.15],
+            end: [1.60, 2.70, 0.15],
+            label: '250',
+            offsetDir: [0, 0, 1],
+            offsetDist: 0.24,
+            color: 0xfbbf24,
+            textColor: '#fcd34d',
+            borderColor: '#d97706',
+            tickSize: 0.022
+          })
+        );
+
+        // =====================================================================
+        // 9. INTERACTIVE UI STATE, VIEW SWITCHER & SOURCE CODE MODAL
+        // =====================================================================
+        let activeGateMode = 'rear'; // Defaults directly to Rear Gate (1700)
+        let activePresetKey = 'iso';
+        let gateAngle = 0;
+        let showDimensions = true;
+        let xrayMode = false;
+        let selectedPartId = null;
+        let hoveredPartId = null;
+
+        const btnDims = document.getElementById('btn-dims');
+        const btnXray = document.getElementById('btn-xray');
+        const btnReset = document.getElementById('btn-reset');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        const headerIndicator = document.getElementById('header-indicator');
+        const headerTitle = document.getElementById('header-title');
+        const headerSubtitle = document.getElementById('header-subtitle');
+
+        const swingPanel = document.getElementById('swing-panel');
+        const inspectorPanel = document.getElementById('inspector-panel');
+
+        const gateSlider = document.getElementById('gate-slider');
+        const angleReadout = document.getElementById('angle-readout');
+        const btnToggleGate = document.getElementById('btn-toggle-gate');
+
+        const inspGateSlider = document.getElementById('insp-gate-slider');
+        const inspAngleReadout = document.getElementById('insp-angle-readout');
+        const inspBtnToggle = document.getElementById('insp-btn-toggle');
+        const btnCloseInspector = document.getElementById('btn-close-inspector');
+
+        function applyCameraPreset(presetKey, instant = false) {
+          activePresetKey = presetKey;
+          const cfg = VIEW_MODES[activeGateMode];
+          const preset = cfg.presets[presetKey] || cfg.presets.iso;
+
+          presetBtns.forEach((b) => {
+            if (b.getAttribute('data-preset') === presetKey) {
+              b.className = 'preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all bg-sky-500 text-slate-950 border-sky-400 shadow';
+            } else {
+              b.className = 'preset-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-900/90 text-slate-300 border-slate-700 hover:border-slate-500';
+            }
+          });
+
+          if (instant) {
+            camera.position.set(...preset.pos);
+            controls.target.set(...preset.target);
+            controls.update();
+            cameraTween = null;
+          } else {
+            cameraTween = {
+              startPos: camera.position.clone(),
+              endPos: new THREE.Vector3(...preset.pos),
+              startTarget: controls.target.clone(),
+              endTarget: new THREE.Vector3(...preset.target),
+              progress: 0
+            };
+          }
+        }
+
+        function setGateMode(mode, instantCamera = false) {
+          activeGateMode = mode;
+          selectPart(null);
+          const cfg = VIEW_MODES[mode];
+
+          headerIndicator.className = cfg.dotClass;
+          headerTitle.textContent = cfg.title;
+          headerSubtitle.textContent = cfg.subtitle;
+
+          modeBtns.forEach((btn) => {
+            if (btn.getAttribute('data-mode') === mode) {
+              btn.className = cfg.btnClass;
+            } else {
+              btn.className = 'mode-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white';
+            }
+          });
+
+          if (mode === 'rear') {
+            rearGateRoot.visible = true;
+            rearGateRoot.position.set(0, 0, 0);
+            frontGateRoot.visible = false;
+          } else if (mode === 'front') {
+            rearGateRoot.visible = false;
+            frontGateRoot.visible = true;
+            frontGateRoot.position.set(0, 0, 0);
+          } else {
+            // Side-by-side layout: Rear Gate on Left, Front Gate on Right (spaced cleanly)
+            rearGateRoot.visible = true;
+            rearGateRoot.position.set(0, 0, 0);
+            frontGateRoot.visible = true;
+            frontGateRoot.position.set(4.65, 0, 0);
+          }
+
+          applyCameraPreset('iso', instantCamera);
+        }
+
+        modeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setGateMode(btn.getAttribute('data-mode'), false);
+          });
+        });
+
+        presetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyCameraPreset(btn.getAttribute('data-preset'), false);
+          });
+        });
+
+        function syncGateAngleUI(deg) {
+          gateAngle = deg;
+          gateSlider.value = deg;
+          inspGateSlider.value = deg;
+          angleReadout.textContent = `${deg}°`;
+          inspAngleReadout.textContent = `${deg}°`;
+          btnToggleGate.textContent = deg > 45 ? 'Close Gate (0°)' : 'Swing Open (85°)';
+          inspBtnToggle.textContent = deg > 45 ? 'Close' : 'Open';
+        }
+
+        gateSlider.addEventListener('input', (e) => syncGateAngleUI(Number(e.target.value)));
+        inspGateSlider.addEventListener('input', (e) => syncGateAngleUI(Number(e.target.value)));
+        btnToggleGate.addEventListener('click', () => syncGateAngleUI(gateAngle > 45 ? 0 : 85));
+        inspBtnToggle.addEventListener('click', () => syncGateAngleUI(gateAngle > 45 ? 0 : 85));
+
+        btnDims.addEventListener('click', () => {
+          showDimensions = !showDimensions;
+          rearDimensionsGroup.visible = showDimensions;
+          frontDimensionsGroup.visible = showDimensions;
+          btnDims.className = showDimensions
+            ? 'px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-md bg-sky-600 border-sky-500 text-white'
+            : 'px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-md bg-slate-900/90 border-slate-700 text-slate-300 hover:bg-slate-800';
+        });
+
+        btnXray.addEventListener('click', () => {
+          xrayMode = !xrayMode;
+          interactiveMeshes.forEach((mesh) => {
+            if (!mesh.material) return;
+            mesh.material.transparent = xrayMode;
+            mesh.material.opacity = xrayMode ? 0.28 : 1.0;
+            mesh.material.needsUpdate = true;
+          });
+          wireframeLines.forEach((line) => {
+            line.material.opacity = xrayMode ? 0.90 : 0.55;
+          });
+          btnXray.className = xrayMode
+            ? 'px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-md bg-amber-500 border-amber-400 text-slate-950 font-bold'
+            : 'px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-md bg-slate-900/90 border-slate-700 text-slate-300 hover:bg-slate-800';
+        });
+
+        btnReset.addEventListener('click', () => {
+          syncGateAngleUI(0);
+          selectPart(null);
+          applyCameraPreset('iso', false);
+        });
+
+        function selectPart(partId) {
+          selectedPartId = partId;
+          const spec = partId ? BIM_SPECS[partId] : null;
+          if (!spec) {
+            inspectorPanel.classList.add('hidden');
+            swingPanel.classList.remove('hidden');
+            return;
+          }
+          document.getElementById('insp-code').textContent = spec.code;
+          document.getElementById('insp-name').textContent = spec.name;
+          document.getElementById('insp-dims').textContent = spec.dimensions;
+          document.getElementById('insp-datum').textContent = spec.datum;
+          document.getElementById('insp-material').textContent = spec.material;
+          document.getElementById('insp-notes').textContent = spec.notes;
+
+          swingPanel.classList.add('hidden');
+          inspectorPanel.classList.remove('hidden');
+        }
+
+        btnCloseInspector.addEventListener('click', () => selectPart(null));
+
+        // =====================================================================
+        // 9. SOURCE CODE MODAL (View / Copy Complete HTML Inside Canvas)
+        // =====================================================================
+        const codeModal = document.getElementById('code-modal');
+        const btnOpenCode = document.getElementById('btn-open-code');
+        const btnCloseCode = document.getElementById('btn-close-code');
+        const btnCopyCode = document.getElementById('btn-copy-code');
+        const sourceTextarea = document.getElementById('source-code-textarea');
+
+        btnOpenCode.addEventListener('click', () => {
+          sourceTextarea.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          codeModal.classList.remove('hidden');
+        });
+
+        btnCloseCode.addEventListener('click', () => {
+          codeModal.classList.add('hidden');
+        });
+
+        btnCopyCode.addEventListener('click', () => {
+          sourceTextarea.select();
+          sourceTextarea.setSelectionRange(0, sourceTextarea.value.length);
+          try {
+            document.execCommand('copy');
+            btnCopyCode.textContent = 'Copied!';
+            setTimeout(() => {
+              btnCopyCode.textContent = 'Copy All Code';
+            }, 2000);
+          } catch (err) {
+            btnCopyCode.textContent = 'Press Ctrl+C / Cmd+C';
+          }
+        });
+
+        // =====================================================================
+        // 10. POINTER RAYCASTING (Tap & Hover Only Visible Meshes)
+        // =====================================================================
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downPos = { x: 0, y: 0 };
+
+        function isVisibleInHierarchy(obj) {
+          let curr = obj;
+          while (curr) {
+            if (curr.visible === false) return false;
+            curr = curr.parent;
+          }
+          return true;
+        }
+
+        function raycastPart(clientX, clientY) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const visibleMeshes = interactiveMeshes.filter(isVisibleInHierarchy);
+          const hits = raycaster.intersectObjects(visibleMeshes, false);
+          return hits.length > 0 ? hits[0].object.userData.partId : null;
+        }
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+          downPos = { x: e.clientX, y: e.clientY };
+        });
+
+        renderer.domElement.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse') {
+            hoveredPartId = raycastPart(e.clientX, e.clientY);
+            renderer.domElement.style.cursor = hoveredPartId ? 'pointer' : 'grab';
+          }
+        });
+
+        renderer.domElement.addEventListener('pointerup', (e) => {
+          const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+          if (moved < 8) {
+            const hit = raycastPart(e.clientX, e.clientY);
+            selectPart(hit);
+          }
+        });
+
+        // =====================================================================
+        // 11. RESPONSIVE RESIZE & ANIMATION LOOP (Inward -Z Gate Swing)
+        // =====================================================================
+        function handleResize() {
+          const w = container.clientWidth || window.innerWidth;
+          const h = container.clientHeight || window.innerHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        }
+
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+          requestAnimationFrame(animate);
+          const delta = Math.min(clock.getDelta(), 0.05);
+          const elapsed = clock.getElapsedTime();
+
+          // Smooth Gate Leaf Rotation: Left leaf +targetRad & Right leaf -targetRad swings both inward (-Z)
+          const targetRad = THREE.MathUtils.degToRad(gateAngle);
+          const alpha = Math.min(1, delta * 9);
+
+          rearPrimaryLeafPivot.rotation.y = THREE.MathUtils.lerp(
+            rearPrimaryLeafPivot.rotation.y,
+            targetRad,
+            alpha
+          );
+          rearSecondaryLeafPivot.rotation.y = THREE.MathUtils.lerp(
+            rearSecondaryLeafPivot.rotation.y,
+            -targetRad,
+            alpha
+          );
+
+          frontPrimaryLeafPivot.rotation.y = THREE.MathUtils.lerp(
+            frontPrimaryLeafPivot.rotation.y,
+            targetRad,
+            alpha
+          );
+          frontSecondaryLeafPivot.rotation.y = THREE.MathUtils.lerp(
+            frontSecondaryLeafPivot.rotation.y,
+            -targetRad,
+            alpha
+          );
+
+          // Smooth Camera Preset Transition
+          if (cameraTween) {
+            cameraTween.progress = Math.min(1, cameraTween.progress + delta * 2.5);
+            const ease = 1 - Math.pow(1 - cameraTween.progress, 3);
+            camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, ease);
+            controls.target.lerpVectors(cameraTween.startTarget, cameraTween.endTarget, ease);
+            if (cameraTween.progress >= 1) cameraTween = null;
+          }
+
+          // Highlight Selected / Hovered Structural Element
+          const pulse = 0.25 + Math.sin(elapsed * 5) * 0.1;
+          interactiveMeshes.forEach((mesh) => {
+            if (!mesh.material || !mesh.material.emissive) return;
+            const pid = mesh.userData.partId;
+            if (selectedPartId && pid === selectedPartId) {
+              mesh.material.emissive.setHex(0x0284c7);
+              mesh.material.emissiveIntensity = pulse + 0.18;
+            } else if (hoveredPartId && pid === hoveredPartId) {
+              mesh.material.emissive.setHex(0x38bdf8);
+              mesh.material.emissiveIntensity = 0.22;
+            } else {
+              mesh.material.emissive.setHex(0x000000);
+              mesh.material.emissiveIntensity = 0;
+            }
+          });
+
+          controls.update();
+          renderer.render(scene, camera);
+        }
+
+        // Default immediately to Back Side Gate (Rear Gate - 1700 mm opening)
+        setGateMode('rear', true);
+
+        // Render initial frame and start continuous loop
+        renderer.render(scene, camera);
+        animate();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
