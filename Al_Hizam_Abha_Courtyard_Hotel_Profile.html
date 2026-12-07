@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Al-Hizam Hotel Abha — Courtyard by Marriott Architectural &amp; Area Program Profile</title>
+<style>
+  :root {
+    --forest: #172421;
+    --forest-deep: #0f1917;
+    --teal: #0f766e;
+    --teal-soft: #eef7f4;
+    --gold: #c89b54;
+    --gold-light: #e4c58f;
+    --coral: #c2553a;
+    --coral-soft: #fdf2ee;
+    --alabaster: #faf8f4;
+    --stone: #efeae0;
+    --card: #ffffff;
+    --ink: #1c2623;
+    --slate: #475569;
+    --muted: #64748b;
+    --border: #dfd9cc;
+    --radius: 12px;
+    --shadow: 0 12px 32px rgba(15, 25, 23, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--alabaster);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Sticky Navigation */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(23, 36, 33, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--gold);
+    padding: 0 28px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .nav-mark {
+    background: var(--gold); color: var(--forest);
+    font-weight: 900; font-size: 11px; letter-spacing: 1px;
+    padding: 5px 9px; border-radius: 5px;
+  }
+  .nav-title { color: #fff; font-weight: 800; font-size: 14px; letter-spacing: 0.4px; }
+  .nav-sub { color: #cbd5d1; font-size: 10.5px; display: block; margin-top: -2px; }
+  .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    color: #dbe3e0; text-decoration: none; font-size: 12.5px; font-weight: 600;
+    padding: 6px 11px; border-radius: 6px; transition: all 0.15s;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.1); color: var(--gold-light); }
+  .btn-print {
+    background: var(--gold); color: var(--forest);
+    border: none; border-radius: 6px; padding: 7px 14px;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+    letter-spacing: 0.4px; transition: transform 0.15s, background 0.15s;
+  }
+  .btn-print:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* Hero Section */
+  .hero {
+    position: relative;
+    min-height: 540px;
+    background: linear-gradient(115deg, rgba(15,25,23,0.92) 0%, rgba(23,36,33,0.78) 52%, rgba(23,36,33,0.52) 100%),
+                url('courtyard_abha_welcome_pods_angle1_arrival.jpg') center/cover no-repeat;
+    color: #fff;
+    padding: 68px 28px 44px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .container { max-width: 1280px; margin: 0 auto; width: 100%; }
+  .hero-eyebrow {
+    display: inline-block;
+    color: var(--gold-light);
+    font-size: 11px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase;
+    border: 1px solid rgba(200,155,84,0.45);
+    background: rgba(23,36,33,0.55);
+    padding: 5px 12px; border-radius: 20px; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4.2vw, 46px);
+    font-weight: 900; line-height: 1.12; max-width: 820px;
+    letter-spacing: -0.4px; margin-bottom: 14px;
+  }
+  .hero p.lead {
+    font-size: 15.5px; color: #e2e8f0; max-width: 720px; margin-bottom: 36px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: rgba(15, 25, 23, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-top: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 16px 14px;
+  }
+  .kpi-val { font-size: 23px; font-weight: 900; color: #fff; line-height: 1.15; }
+  .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--gold-light); text-transform: uppercase; letter-spacing: 0.7px; margin-top: 4px; }
+  .kpi-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+  /* Sections */
+  section { padding: 56px 28px; }
+  section.alt { background: var(--stone); }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; flex-wrap: wrap; border-bottom: 2px solid var(--border); padding-bottom: 14px; }
+  .sec-num { font-size: 11px; font-weight: 800; color: var(--teal); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .sec-head h2 { font-size: 26px; font-weight: 900; color: var(--forest); letter-spacing: -0.3px; }
+  .sec-desc { font-size: 13.5px; color: var(--slate); max-width: 560px; }
+
+  /* Cards & Grids */
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: start; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 { font-size: 15.5px; font-weight: 800; color: var(--forest); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .pill-tag {
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px;
+    padding: 3px 9px; border-radius: 20px; text-transform: uppercase;
+  }
+  .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #99f6e4; }
+  .pill-coral { background: var(--coral-soft); color: var(--coral); border: 1px solid #fecaca; }
+  .pill-gold { background: #fef7e6; color: #92400e; border: 1px solid #fde68a; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th {
+    background: var(--forest); color: #fff; text-align: left;
+    padding: 10px 12px; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid #ece7dc; color: var(--slate); }
+  tr:nth-child(even) td { background: #fcfbf8; }
+  tr.hl td { background: var(--teal-soft); color: var(--forest); font-weight: 700; }
+  tr.tot td { background: var(--forest); color: #fff; font-weight: 800; border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  /* Interactive Stack Diagram */
+  .stack-floor { cursor: pointer; transition: opacity 0.15s, transform 0.15s; }
+  .stack-floor:hover { opacity: 0.9; }
+  .stack-floor.active rect.floor-bar { stroke: #c89b54; stroke-width: 3; }
+  .detail-box {
+    margin-top: 14px; padding: 14px 16px; border-radius: 8px;
+    background: var(--teal-soft); border-left: 4px solid var(--teal);
+  }
+  .detail-box h4 { font-size: 14px; font-weight: 800; color: var(--forest); margin-bottom: 4px; }
+  .detail-box p { font-size: 12.8px; color: var(--slate); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab-btn {
+    padding: 8px 15px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; color: var(--slate); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .tab-btn.active { background: var(--forest); border-color: var(--forest); color: var(--gold-light); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Visual Frames */
+  .media-frame {
+    background: #131c1a; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border); position: relative;
+  }
+  .media-frame img { width: 100%; height: auto; display: block; }
+  .media-caption {
+    background: var(--forest); color: #e2e8f0; padding: 10px 16px;
+    font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .media-caption strong { color: var(--gold-light); }
+
+  /* Before/After Wipe Slider */
+  .slider-shell {
+    display: flex; justify-content: center; background: #131c1a;
+    border-radius: 10px; padding: 18px;
+  }
+  .compare-wrap {
+    position: relative; width: 100%; max-width: 520px; aspect-ratio: 848 / 1264;
+    border-radius: 8px; overflow: hidden; box-shadow: 0 18px 42px rgba(0,0,0,0.55);
+    user-select: none; cursor: ew-resize;
+  }
+  .compare-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  #afterImg { clip-path: inset(0 0 0 50%); }
+  #sliderLine { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--gold); transform: translateX(-50%); pointer-events: none; }
+  #sliderKnob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 38px; height: 38px; border-radius: 50%; background: var(--forest);
+    border: 2.5px solid var(--gold); color: #fff; font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .s-badge {
+    position: absolute; top: 12px; padding: 4px 10px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px; color: #fff; pointer-events: none;
+  }
+  .s-left { left: 12px; background: rgba(153,27,27,0.88); }
+  .s-right { right: 12px; background: rgba(15,118,110,0.92); }
+
+  /* Interactive Ground Floor Zone SVG */
+  .gf-zone { cursor: pointer; transition: filter 0.15s, opacity 0.15s; }
+  .gf-zone:hover { filter: brightness(0.94); }
+  .gf-zone.selected { stroke: #172421; stroke-width: 3; }
+
+  /* Material Swatches */
+  .swatch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 16px; }
+  .swatch { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+  .swatch-color { height: 54px; }
+  .swatch-info { padding: 10px; }
+  .swatch-info strong { display: block; font-size: 12px; color: var(--forest); }
+  .swatch-info span { font-size: 10.8px; color: var(--muted); }
+
+  /* Gallery */
+  .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .gallery-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .gallery-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .gallery-meta { padding: 14px 16px; }
+  .gallery-meta h4 { font-size: 14px; font-weight: 800; color: var(--forest); margin-bottom: 3px; }
+  .gallery-meta p { font-size: 12px; color: var(--slate); }
+
+  /* Deliverables Strip */
+  .doc-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+  .doc-card {
+    display: block; text-decoration: none; background: var(--forest); color: #fff;
+    padding: 15px 16px; border-radius: 10px; border-left: 4px solid var(--gold);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .doc-card:hover { transform: translateY(-2px); background: #20332f; }
+  .doc-card span { font-size: 10px; font-weight: 800; color: var(--gold-light); letter-spacing: 1px; text-transform: uppercase; }
+  .doc-card strong { display: block; font-size: 13px; margin-top: 4px; color: #fff; }
+
+  footer {
+    background: var(--forest-deep); color: #94a3b8; text-align: center;
+    padding: 28px 20px; font-size: 12px; border-top: 2px solid var(--gold);
+  }
+  footer strong { color: var(--gold-light); }
+
+  @media (max-width: 1024px) {
+    .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+    .grid-2, .grid-2-eq, .gallery-grid { grid-template-columns: 1fr; }
+    .swatch-grid { grid-template-columns: repeat(3, 1fr); }
+    .doc-links, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media print {
+    nav, .tabs, .btn-print { display: none !important; }
+    .tab-panel { display: block !important; margin-bottom: 18px; }
+    section { padding: 24px 0; break-inside: avoid; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#top">
+    <span class="nav-mark">ABHA</span>
+    <div>
+      <span class="nav-title">COURTYARD BY MARRIOTT — ABHA</span>
+      <span class="nav-sub">Al-Hizam Hotel Architectural &amp; Area Program Profile</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#area-program">Area Program</a>
+    <a href="#ground-floor">Lobby &amp; Ground Floor</a>
+    <a href="#guestrooms">Guestrooms</a>
+    <a href="#gallery">Visual Gallery</a>
+    <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="top" class="hero">
+  <div class="container">
+    <span class="hero-eyebrow">Hospitality Investment &amp; Architectural Profile • Asir Region, KSA</span>
+    <h1>Al-Hizam Hotel Abha<br/>Courtyard by Marriott Concept</h1>
+    <p class="lead">
+      A 10-story, 41,401.79 m² full-service select-service hospitality landmark along Abha’s 30 m Al-Hizam Ring Road—repositioned to Courtyard by Marriott (EMEA Gen 6) standards with zero structural column modifications, a direct indoor–outdoor Courtyard Garden vista, and generous 37.85 m² King guestrooms.
+    </p>
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-val">41,401.79 m²</div>
+        <div class="kpi-lbl">Total Gross Area</div>
+        <div class="kpi-sub">13 Levels (B2 to L10)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">5,784.00 m²</div>
+        <div class="kpi-lbl">Land Plot Area</div>
+        <div class="kpi-sub">42.5% GF Site Coverage</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">~165–180</div>
+        <div class="kpi-lbl">Hospitality Keys</div>
+        <div class="kpi-sub">9 Typical Floors + Suites</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">277 Bays</div>
+        <div class="kpi-lbl">Total Parking</div>
+        <div class="kpi-sub">255 Basement + 22 Surface</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">37.85 m²</div>
+        <div class="kpi-lbl">Moderate King Bay</div>
+        <div class="kpi-sub">6.00 × 6.70 m (Bay S-3)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">ZERO (0)</div>
+        <div class="kpi-lbl">Structural Changes</div>
+        <div class="kpi-sub">All 74 Columns Preserved</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- SECTION 1: OVERVIEW & SITE SVG DIAGRAM -->
+<section id="overview">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">01 • Property Overview &amp; Site Context</div>
+        <h2>Strategic Positioning &amp; Architectural Footprint</h2>
+      </div>
+      <p class="sec-desc">Verified directly against the official AutoCAD architectural submission (<em>al hizam abha.dwg</em>) by Trust Engineering Consultants for Owner Saeed Ali Mohammed Al-Asiri.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Project Metadata &amp; Brand Alignment <span class="pill-tag pill-teal">EMEA Gen 6 Ready</span></h3>
+        <table>
+          <tbody>
+            <tr><td><strong>Project Name</strong></td><td>Al-Hizam Hotel — Abha (فندق الحزام الدائري بأبها)</td></tr>
+            <tr><td><strong>Target Brand</strong></td><td>Courtyard by Marriott — EMEA Generation 6 / 6.5</td></tr>
+            <tr><td><strong>Owner / Developer</strong></td><td>Saeed Ali Mohammed Al-Asiri</td></tr>
+            <tr><td><strong>Lead Engineering Consultant</strong></td><td>Trust Engineering Consultants (Ref. 311625)</td></tr>
+            <tr><td><strong>Site Location &amp; Frontage</strong></td><td>Al-Hizam Ring Road (30.00 m width), Abha, Saudi Arabia</td></tr>
+            <tr><td><strong>Plot Boundaries (Pentagonal)</strong></td><td>63.00 m / 42.50 m / 54.50 m / 41.68 m / 81.04 m (305.21 m perimeter)</td></tr>
+            <tr><td><strong>Perimeter Setbacks</strong></td><td>East 20.00 m (Porte-Cochère) • South 7.00 m • West 5.70 m • North 4.61 m</td></tr>
+            <tr><td><strong>Vertical Circulation Cores</strong></td><td>8 Passenger/Service Elevators • 4 Enclosed Stairs • 2 HVAC Shafts</td></tr>
+            <tr><td><strong>Regional Architectural DNA</strong></td><td>Warm Honey-Oak, Cream Travertine, Brushed Bronze &amp; Contemporary Asiri Al-Qatt Relief</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE SVG SITE ORIENTATION & MASSING DIAGRAM -->
+      <div class="card">
+        <h3>SVG Site Orientation &amp; Arrival Axis Diagram <span class="pill-tag pill-gold">Plot 5,784 m²</span></h3>
+        <svg viewBox="0 0 560 355" width="100%" style="display:block; background:#f4f7f2; border-radius:8px; border:1px solid #d5cfc2;">
+          <defs>
+            <marker id="arrSite" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+            </marker>
+            <pattern id="siteGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e2e8e0" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+          <rect width="560" height="355" fill="url(#siteGrid)"/>
+          <!-- Al-Hizam 30m Ring Road (East) -->
+          <path d="M 465 0 L 560 0 L 560 355 L 430 355 Z" fill="#334155"/>
+          <line x1="510" y1="15" x2="482" y2="340" stroke="#f8fafc" stroke-width="2" stroke-dasharray="12,10" opacity="0.65"/>
+          <g transform="translate(522, 180) rotate(-85)">
+            <text text-anchor="middle" font-size="11" font-weight="800" fill="#e2e8f0" letter-spacing="1.5">AL-HIZAM RING ROAD (30.0 m)</text>
+          </g>
+          <!-- Pentagonal Plot Boundary -->
+          <polygon points="48,38 432,74 398,325 48,325 28,175" fill="#e8efe4" stroke="#172421" stroke-width="2" stroke-dasharray="7,4"/>
+          <!-- East Porte-Cochère Drop-off Loop -->
+          <path d="M 455,112 Q 375,135 372,188 Q 370,238 442,272" fill="none" stroke="#94a3b8" stroke-width="18" stroke-linecap="round"/>
+          <path d="M 455,112 Q 375,135 372,188 Q 370,238 442,272" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6,5"/>
+          <!-- C-Shaped Hotel Footprint (North Wing + Central Lobby Spine + South Wing) -->
+          <!-- North Wing -->
+          <polygon points="75,65 375,92 365,148 75,126" fill="#172421" fill-opacity="0.92"/>
+          <!-- Central Spine (Lobby + Bistro) -->
+          <polygon points="278,136 355,144 335,252 258,244" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+          <!-- South Wing (Restaurant + Meeting Suites) -->
+          <rect x="75" y="246" width="265" height="62" rx="2" fill="#172421" fill-opacity="0.92"/>
+          <!-- West Landscaped Backyard Courtyard & Pool Amphitheater (625 m²) -->
+          <rect x="82" y="132" width="168" height="108" rx="10" fill="#bbf7d0" stroke="#15803d" stroke-width="1.6"/>
+          <circle cx="145" cy="186" r="34" fill="#86efac" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4,3"/>
+          <text x="145" y="182" text-anchor="middle" font-size="9.5" font-weight="800" fill="#14532d">BACKYARD GARDEN</text>
+          <text x="145" y="195" text-anchor="middle" font-size="8.2" font-weight="700" fill="#166534">&amp; POOL (625 m²)</text>
+          <!-- 32m Open Sightline & Sliding Garden Door Axis -->
+          <line x1="395" y1="196" x2="188" y2="186" stroke="#ffffff" stroke-width="5" opacity="0.8"/>
+          <line x1="395" y1="196" x2="188" y2="186" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arrSite)"/>
+          <rect x="234" y="172" width="136" height="18" rx="4" fill="#c89b54"/>
+          <text x="302" y="184" text-anchor="middle" font-size="8.5" font-weight="800" fill="#172421">32 m OPEN GARDEN AXIS</text>
+          <!-- Wing Labels -->
+          <text x="215" y="102" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff" letter-spacing="0.8">NORTH WING • GYM &amp; ROOMS</text>
+          <text x="208" y="280" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff" letter-spacing="0.8">SOUTH WING • RESTAURANT &amp; MEETINGS</text>
+          <rect x="385" y="176" width="52" height="24" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#94a3b8" stroke-width="0.8"/>
+          <text x="411" y="187" text-anchor="middle" font-size="8.2" font-weight="800" fill="#172421">20.0 m</text>
+          <text x="411" y="196" text-anchor="middle" font-size="7.4" font-weight="600" fill="#475569">Drop-Off</text>
+          <!-- North Arrow -->
+          <g transform="translate(46, 305)">
+            <circle cx="0" cy="0" r="18" fill="#ffffff" stroke="#172421" stroke-width="1.3"/>
+            <polygon points="0,-14 -5,5 0,1" fill="#172421"/>
+            <polygon points="0,-14 5,5 0,1" fill="#ffffff" stroke="#172421" stroke-width="0.9"/>
+            <text x="0" y="-21" text-anchor="middle" font-size="9.5" font-weight="900" fill="#172421">N</text>
+          </g>
+        </svg>
+        <p style="font-size:12px; color:var(--slate); margin-top:10px;">
+          The C-shaped building mass opens westward onto a sheltered <strong>625 m² central landscaped courtyard &amp; amphitheater</strong>, taking full advantage of Abha’s cool highland climate while shielding guests from Ring Road traffic.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: COMPLETE AREA PROGRAM & VERTICAL STACKING SVG -->
+<section id="area-program" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">02 • Official CAD Area Program &amp; Building Stack</div>
+        <h2>Floor-by-Floor Area Schedule (41,401.79 m² GFA)</h2>
+      </div>
+      <p class="sec-desc">Click any floor in the interactive architectural stacking diagram to inspect its exact built-up area, coverage ratio, and hospitality program.</p>
+    </div>
+
+    <div class="grid-2">
+      <!-- INTERACTIVE SVG VERTICAL BUILDING STACK -->
+      <div class="card">
+        <h3>Interactive Building Stacking Section <span class="pill-tag pill-teal">Click Any Level</span></h3>
+        <svg id="stackSvg" viewBox="0 0 560 440" width="100%" style="display:block;">
+          <!-- Sky gradient background -->
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e8f3f1"/>
+              <stop offset="100%" stop-color="#faf8f4"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="560" height="332" rx="8" fill="url(#skyGrad)"/>
+          <rect x="0" y="332" width="560" height="108" rx="6" fill="#ebe5d8"/>
+          <!-- Ground Line -->
+          <line x1="14" y1="332" x2="546" y2="332" stroke="#172421" stroke-width="2.2" stroke-dasharray="8,4"/>
+          <text x="542" y="326" text-anchor="end" font-size="9.5" font-weight="800" fill="#172421">±0.00 GROUND LEVEL</text>
+
+          <!-- Elevation axis -->
+          <line x1="68" y1="24" x2="68" y2="424" stroke="#94a3b8" stroke-width="1.2"/>
+
+          <!-- L10: Sky Wedding Hall -->
+          <g class="stack-floor" data-key="L10">
+            <rect class="floor-bar" x="118" y="28" width="290" height="32" rx="4" fill="#6d28d9"/>
+            <text x="60" y="48" text-anchor="end" font-size="10" font-weight="800" fill="#475569">L10</text>
+            <text x="263" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">SKY WEDDING &amp; BANQUET HALL (2,602 m²)</text>
+            <text x="418" y="48" font-size="10" font-weight="700" fill="#6d28d9">45.0% Cov.</text>
+          </g>
+
+          <!-- L01–L09: 9 Typical Guestroom Floors -->
+          <g class="stack-floor active" data-key="L01-09">
+            <rect class="floor-bar" x="118" y="66" width="290" height="178" rx="4" fill="#0f766e"/>
+            <!-- Subtle floor plate dividers (9 floors) -->
+            <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="1">
+              <line x1="122" y1="86" x2="404" y2="86"/>
+              <line x1="122" y1="106" x2="404" y2="106"/>
+              <line x1="122" y1="126" x2="404" y2="126"/>
+              <line x1="122" y1="146" x2="404" y2="146"/>
+              <line x1="122" y1="166" x2="404" y2="166"/>
+              <line x1="122" y1="186" x2="404" y2="186"/>
+              <line x1="122" y1="206" x2="404" y2="206"/>
+              <line x1="122" y1="226" x2="404" y2="226"/>
+            </g>
+            <text x="60" y="158" text-anchor="end" font-size="10" font-weight="800" fill="#0f766e">L01–L09</text>
+            <text x="263" y="148" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">GUESTROOM TOWER (9 FLOORS)</text>
+            <text x="263" y="167" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ccfbf1">2,602.09 m²/fl  •  23,418.81 m² Total  •  ~165–180 Keys</text>
+            <text x="418" y="158" font-size="10" font-weight="700" fill="#0f766e">56.6% GFA</text>
+          </g>
+
+          <!-- Mezzanine -->
+          <g class="stack-floor" data-key="MEZZ">
+            <rect class="floor-bar" x="158" y="250" width="210" height="32" rx="4" fill="#c89b54"/>
+            <text x="60" y="270" text-anchor="end" font-size="10" font-weight="800" fill="#92400e">MEZZ</text>
+            <text x="263" y="270" text-anchor="middle" font-size="10.5" font-weight="800" fill="#172421">MEZZANINE KITCHEN &amp; TERRACE (1,424 m²)</text>
+            <text x="378" y="270" font-size="10" font-weight="700" fill="#92400e">53.4% of GF</text>
+          </g>
+
+          <!-- Ground Floor L00 -->
+          <g class="stack-floor" data-key="L00">
+            <rect class="floor-bar" x="104" y="288" width="318" height="40" rx="4" fill="#c2553a"/>
+            <text x="60" y="312" text-anchor="end" font-size="10" font-weight="800" fill="#c2553a">L00</text>
+            <text x="263" y="306" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">GROUND FLOOR • GRAND LOBBY, BISTRO &amp; POOL</text>
+            <text x="263" y="320" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffedd5">2,458.53 m² Built-Up + 625 m² Backyard Courtyard</text>
+            <text x="430" y="312" font-size="10" font-weight="700" fill="#c2553a">42.5% Cov.</text>
+          </g>
+
+          <!-- Basement 1 -->
+          <g class="stack-floor" data-key="B1">
+            <rect class="floor-bar" x="82" y="340" width="444" height="38" rx="4" fill="#334155"/>
+            <text x="60" y="363" text-anchor="end" font-size="10" font-weight="800" fill="#334155">B1</text>
+            <text x="304" y="363" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">BASEMENT 1 — PARKING &amp; BOH SERVICES (5,784.00 m² • 100% Plot)</text>
+          </g>
+
+          <!-- Basement 2 -->
+          <g class="stack-floor" data-key="B2">
+            <rect class="floor-bar" x="82" y="384" width="444" height="38" rx="4" fill="#1e293b"/>
+            <text x="60" y="407" text-anchor="end" font-size="10" font-weight="800" fill="#1e293b">B2</text>
+            <text x="304" y="407" text-anchor="middle" font-size="11" font-weight="800" fill="#cbd5e1">BASEMENT 2 — PARKING, WATER TANKS &amp; MEP (5,784.00 m² • 100% Plot)</text>
+          </g>
+        </svg>
+
+        <div id="stackDetail" class="detail-box">
+          <h4>Levels 01–09 — Typical Guestroom Tower (23,418.81 m² Total)</h4>
+          <p>Nine typical hospitality floors at <strong>2,602.09 m² per floor</strong> (44.99% coverage), configured with three single-room tiers (Compact ~28–31 m², Moderate Standard King 37.85 m², and Large Deluxe ~44 m²) plus corner Executive Suites, served by 8 elevators and 4 fire-rated staircases.</p>
+        </div>
+      </div>
+
+      <!-- AREA PROGRAM DONUT SVG + OFFICIAL SCHEDULE TABLE -->
+      <div class="card">
+        <h3>Program Distribution &amp; Official CAD Schedule <span class="pill-tag pill-gold">41,401.79 m²</span></h3>
+        <div style="display:flex; align-items:center; gap:20px; margin-bottom:16px; flex-wrap:wrap;">
+          <!-- Interactive Donut SVG -->
+          <svg viewBox="0 0 180 180" width="165" height="165" style="flex-shrink:0;">
+            <circle cx="90" cy="90" r="66" fill="none" stroke="#e2e8f0" stroke-width="24"/>
+            <!-- 56.6% Guestrooms (circumference 414.7 -> 234.7) -->
+            <circle cx="90" cy="90" r="66" fill="none" stroke="#0f766e" stroke-width="24" stroke-dasharray="234.7 414.7" transform="rotate(-90 90 90)"/>
+            <!-- 27.9% Parking B1+B2 (115.7) -->
+            <circle cx="90" cy="90" r="66" fill="none" stroke="#334155" stroke-width="24" stroke-dasharray="115.7 414.7" stroke-dashoffset="-234.7" transform="rotate(-90 90 90)"/>
+            <!-- 9.4% GF + Mezzanine (38.9) -->
+            <circle cx="90" cy="90" r="66" fill="none" stroke="#c2553a" stroke-width="24" stroke-dasharray="38.9 414.7" stroke-dashoffset="-350.4" transform="rotate(-90 90 90)"/>
+            <!-- 6.1% L10 Wedding Hall + Utilities (25.4) -->
+            <circle cx="90" cy="90" r="66" fill="none" stroke="#6d28d9" stroke-width="24" stroke-dasharray="25.4 414.7" stroke-dashoffset="-389.3" transform="rotate(-90 90 90)"/>
+            <text x="90" y="86" text-anchor="middle" font-size="16" font-weight="900" fill="#172421">41,402</text>
+            <text x="90" y="102" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">TOTAL GFA (m²)</text>
+          </svg>
+          <div style="flex:1; min-width:210px; font-size:12.2px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span><span style="display:inline-block;width:10px;height:10px;background:#0f766e;border-radius:2px;margin-right:6px;"></span>Guestroom Tower (L01–L09)</span><strong>56.6%</strong></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span><span style="display:inline-block;width:10px;height:10px;background:#334155;border-radius:2px;margin-right:6px;"></span>Underground Parking (B1–B2)</span><strong>27.9%</strong></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span><span style="display:inline-block;width:10px;height:10px;background:#c2553a;border-radius:2px;margin-right:6px;"></span>Lobby, F&amp;B &amp; Mezzanine</span><strong>9.4%</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span><span style="display:inline-block;width:10px;height:10px;background:#6d28d9;border-radius:2px;margin-right:6px;"></span>Sky Wedding Hall &amp; MEP</span><strong>6.1%</strong></div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr><th>Level / Component</th><th>Primary Use</th><th class="num">Floors</th><th class="num">Area / Fl (m²)</th><th class="num">Total (m²)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Basement 2 (B2)</td><td>Parking, Tanks &amp; MEP</td><td class="num">1</td><td class="num">5,784.00</td><td class="num">5,784.00</td></tr>
+            <tr><td>Basement 1 (B1)</td><td>Parking &amp; BOH Logistics</td><td class="num">1</td><td class="num">5,784.00</td><td class="num">5,784.00</td></tr>
+            <tr class="hl"><td>Ground Floor (L00)</td><td>Grand Lobby, Bistro, Pool, Gym</td><td class="num">1</td><td class="num">2,458.53</td><td class="num">2,458.53</td></tr>
+            <tr><td>Mezzanine</td><td>Central Kitchen, Dining, Terrace</td><td class="num">1</td><td class="num">1,423.81</td><td class="num">1,423.81</td></tr>
+            <tr class="hl"><td>Typical Floors (L01–L09)</td><td>Guestrooms &amp; Suites (~165–180k)</td><td class="num">9</td><td class="num">2,602.09</td><td class="num">23,418.81</td></tr>
+            <tr><td>10th Floor (L10)</td><td>Sky Wedding Hall &amp; Events</td><td class="num">1</td><td class="num">2,602.09</td><td class="num">2,602.09</td></tr>
+            <tr><td>Utilities &amp; Substation</td><td>Electrical Room &amp; Ancillary</td><td class="num">—</td><td class="num">—</td><td class="num">26.21*</td></tr>
+            <tr class="tot"><td colspan="4">OFFICIAL TOTAL GROSS BUILDING AREA (AL-HIZAM CAD)</td><td class="num">41,401.79 m²</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:11px; color:var(--muted); margin-top:8px;">*Plus 200 m² underground water reservoir (4 tanks) and 200 m² sanitary drainage reserve outside GFA total.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: GROUND FLOOR PROGRAM & INTERACTIVE LOBBY EXPLORER -->
+<section id="ground-floor">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">03 • Ground Floor Master Plan &amp; Lobby Repositioning</div>
+        <h2>Courtyard by Marriott Social Hub Transformation (Option 2)</h2>
+      </div>
+      <p class="sec-desc">Zero structural changes: 612 m² of Ground Floor front-of-house space re-zoned around a 32 m open sightline, automated sliding garden door, compact Bistro bar, and +65% expanded seating.</p>
+    </div>
+
+    <div class="tabs" id="gfTabs">
+      <button class="tab-btn active" data-target="gf-svg">Interactive SVG Zone Diagram</button>
+      <button class="tab-btn" data-target="gf-board">3D Cutaway Sheet A-102 (Option 2)</button>
+      <button class="tab-btn" data-target="gf-slider">Before / After Wipe Slider</button>
+    </div>
+
+    <!-- TAB 1: INTERACTIVE SVG GROUND FLOOR ZONE DIAGRAM -->
+    <div id="gf-svg" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Interactive Ground Floor Program Map <span class="pill-tag pill-teal">Click a Zone</span></h3>
+          <svg viewBox="0 0 560 440" width="100%" style="display:block; background:#faf8f4; border-radius:8px; border:1px solid #d5cfc2;">
+            <!-- North Wing: Fitness Gym & Indoor Pool -->
+            <rect class="gf-zone" data-zone="gym" x="32" y="28" width="235" height="92" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="150" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">GF-03 FITNESS GYM &amp; SPA</text>
+            <text x="150" y="84" text-anchor="middle" font-size="9.5" fill="#1d4ed8">~382 m² (Gym + 3 Saunas + Lockers)</text>
+
+            <rect class="gf-zone" data-zone="pool" x="275" y="28" width="142" height="92" rx="6" fill="#cffafe" stroke="#0891b2" stroke-width="1.6"/>
+            <text x="346" y="68" text-anchor="middle" font-size="10.5" font-weight="800" fill="#155e75">GF-13/14 POOL</text>
+            <text x="346" y="84" text-anchor="middle" font-size="9" fill="#0e7490">394.2 m² Indoor/Lap</text>
+
+            <!-- NE Media Pods & Street Coffee -->
+            <rect class="gf-zone" data-zone="media" x="425" y="28" width="108" height="106" rx="6" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.6"/>
+            <text x="479" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#312e81">MEDIA PODS</text>
+            <text x="479" y="89" text-anchor="middle" font-size="8.8" fill="#4338ca">&amp; Street Coffee</text>
+            <text x="479" y="102" text-anchor="middle" font-size="8.5" fill="#4338ca">3 Pods + 10-Seat</text>
+
+            <!-- West Backyard Garden & Amphitheater -->
+            <rect class="gf-zone" data-zone="courtyard" x="32" y="130" width="230" height="176" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+            <circle cx="135" cy="218" r="46" fill="#bbf7d0" stroke="#15803d" stroke-width="1.4" stroke-dasharray="5,3"/>
+            <text x="135" y="210" text-anchor="middle" font-size="11" font-weight="900" fill="#14532d">GF-15 BACKYARD</text>
+            <text x="135" y="224" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">GARDEN &amp; PATIO</text>
+            <text x="135" y="239" text-anchor="middle" font-size="9" fill="#166534">625 m² • +24 Patio Seats</text>
+
+            <!-- Automated Sliding Garden Door Portal -->
+            <rect class="gf-zone" data-zone="garden-door" x="268" y="182" width="54" height="62" rx="4" fill="#0f766e" stroke="#115e59" stroke-width="1.6"/>
+            <text x="295" y="208" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">SLIDING</text>
+            <text x="295" y="220" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">GARDEN</text>
+            <text x="295" y="232" text-anchor="middle" font-size="8.5" font-weight="800" fill="#d9b16e">DOOR</text>
+
+            <!-- Main Lobby + 3 Welcome Pods + BOH/Market -->
+            <rect class="gf-zone selected" data-zone="lobby" x="330" y="142" width="203" height="82" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+            <text x="431" y="176" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">3 WELCOME PODS + MARKET</text>
+            <text x="431" y="192" text-anchor="middle" font-size="9.2" fill="#92400e">Upgraded Entry (Rev + 2 ADA) • 38 m² BOH</text>
+
+            <!-- Compact Bistro & Bar + Expanded Lounge -->
+            <rect class="gf-zone" data-zone="bistro" x="330" y="232" width="203" height="84" rx="6" fill="#ffedd5" stroke="#c2553a" stroke-width="1.8"/>
+            <text x="431" y="268" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9a3412">COMPACT BISTRO &amp; LOUNGE</text>
+            <text x="431" y="284" text-anchor="middle" font-size="9.2" fill="#c2553a">155 m² • Counter -40% • ~62+ Indoor Seats</text>
+
+            <!-- South Wing: Main Restaurant & Meeting Suites -->
+            <rect class="gf-zone" data-zone="restaurant" x="32" y="324" width="256" height="90" rx="6" fill="#fde8d7" stroke="#ea580c" stroke-width="1.6"/>
+            <text x="160" y="365" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9a3412">GF-02 MAIN RESTAURANT</text>
+            <text x="160" y="381" text-anchor="middle" font-size="9.5" fill="#c2410c">292.86 m² (18.10 × 16.18 m) • Linked to Patio</text>
+
+            <rect class="gf-zone" data-zone="cores" x="296" y="324" width="76" height="90" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+            <text x="334" y="366" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">CORES &amp;</text>
+            <text x="334" y="379" text-anchor="middle" font-size="8.5" fill="#475569">WC (50 m²)</text>
+
+            <rect class="gf-zone" data-zone="meetings" x="380" y="324" width="153" height="90" rx="6" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
+            <text x="456" y="363" text-anchor="middle" font-size="10.5" font-weight="900" fill="#5b21b6">MEETING SUITES A &amp; B</text>
+            <text x="456" y="379" text-anchor="middle" font-size="9" fill="#6d28d9">144.6 m² • 46 Pax Divisible</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h3>Selected Ground Floor Zone Details <span class="pill-tag pill-coral">Option 2 Spec</span></h3>
+          <div id="gfZoneDetail" class="detail-box" style="margin-top:0; margin-bottom:18px;">
+            <h4>3 Welcome Reception Pods + 24/7 Market + Upgraded ADA Entry</h4>
+            <p>Replaces the rigid front-desk box with three freestanding fluted honey-oak and honed travertine Welcome Pods backed by the halo-lit <strong>COURTYARD / BY MARRIOTT</strong> feature wall, an adjacent 16 m² 24/7 Grab-and-Go Market, hidden 38 m² BOH/Luggage Room, and a revolving entrance flanked by two automated ADA glass sliders.</p>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Key KPI Criterion</th><th>Existing CAD</th><th>Courtyard Option 2</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Garden View &amp; Access</td><td>Blocked (0 m)</td><td style="color:var(--teal);font-weight:800;">Open 32 m + Sliding Door</td></tr>
+              <tr><td>Lobby &amp; Bistro Seating</td><td>~36 (Rigid Grid)</td><td style="color:var(--teal);font-weight:800;">~62+ Indoor + 24 Patio</td></tr>
+              <tr><td>Bistro &amp; Bar Distance</td><td>~28 m (Buried NE)</td><td style="color:var(--teal);font-weight:800;">~6 m (Compact Central)</td></tr>
+              <tr><td>24/7 Market &amp; Media Pods</td><td>None (0 m²)</td><td style="color:var(--teal);font-weight:800;">16 m² Mkt + 3 Pods + Table</td></tr>
+              <tr><td>Meeting Room Capacity</td><td>0 Rooms</td><td style="color:var(--teal);font-weight:800;">2 Suites (16 + 30 = 46 Pax)</td></tr>
+              <tr><td>Structural Column Changes</td><td>74 Columns</td><td style="color:var(--teal);font-weight:800;">ZERO (0) Changes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FULL 3D CUTAWAY SHEET A-102 -->
+    <div id="gf-board" class="tab-panel">
+      <div class="media-frame">
+        <img src="al_hizam_abha_lobby_existing_vs_modified_3d_styled_v2.png" alt="Sheet A-102 Option 2 3D Cutaway Comparison Board"/>
+        <div class="media-caption">
+          <span><strong>Sheet A-102 (Option 2):</strong> Existing CAD Baseline vs. Courtyard Concept (Compact Bistro Bar, Automated Sliding Garden Door &amp; +65% Expanded Seating)</span>
+          <span>Scale 1 : 150 • Metric</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: INTERACTIVE BEFORE/AFTER SLIDER -->
+    <div id="gf-slider" class="tab-panel">
+      <div class="slider-shell">
+        <div class="compare-wrap" id="compareBox">
+          <img src="al_hizam_abha_lobby_existing_3d_plan.png" alt="Existing Main Lobby 3D Plan"/>
+          <img id="afterImg" src="al_hizam_abha_lobby_modified_3d_plan_v2.png" alt="Modified Courtyard Option 2 3D Plan"/>
+          <span class="s-badge s-left">EXISTING CAD LAYOUT</span>
+          <span class="s-badge s-right">COURTYARD OPTION 2</span>
+          <div id="sliderLine"><div id="sliderKnob">⇄</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: GUESTROOM PROTOTYPE & INTERACTIVE VARIANT SWITCHER -->
+<section id="guestrooms" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">04 • Typical Guestroom Architecture &amp; FF&amp;E Prototype</div>
+        <h2>Moderate Standard King Guestroom (Bay S-3 • 37.85 m² Net)</h2>
+      </div>
+      <p class="sec-desc">Extracted from the hotel’s real Typical Floor CAD (6.00 × 6.70 m bay), engineered to Courtyard EMEA Gen 6 standards with two selectable interior styling palettes at identical CAPEX.</p>
+    </div>
+
+    <!-- SVG ROOM TIER BAR COMPARISON -->
+    <div class="card" style="margin-bottom:24px;">
+      <h3>Verified Typical-Floor Single Room Size Tiers (SVG Comparison) <span class="pill-tag pill-teal">Bay S-3 Selected</span></h3>
+      <svg viewBox="0 0 960 125" width="100%" style="display:block;">
+        <!-- Courtyard Minimum reference line at 26 m² (x = 220 + 26*14 = 584) -->
+        <line x1="584" y1="8" x2="584" y2="108" stroke="#c2553a" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <text x="588" y="18" font-size="9.5" font-weight="800" fill="#c2553a">COURTYARD GEN 6 MIN. (24–28 m²)</text>
+
+        <!-- Bar 1: Compact -->
+        <text x="12" y="42" font-size="11.5" font-weight="700" fill="#334155">Compact Single (Central East)</text>
+        <rect x="220" y="28" width="420" height="20" rx="4" fill="#93c5fd"/>
+        <text x="650" y="42" font-size="11" font-weight="800" fill="#1d4ed8">~28–31 m² Net</text>
+
+        <!-- Bar 2: Moderate Selected -->
+        <text x="12" y="74" font-size="12" font-weight="900" fill="#0f766e">Moderate King — Bay S-3 ★</text>
+        <rect x="220" y="60" width="530" height="22" rx="4" fill="#0f766e"/>
+        <text x="760" y="75" font-size="12" font-weight="900" fill="#0f766e">37.85 m² Net (6.00 × 6.70 m)</text>
+
+        <!-- Bar 3: Large Deluxe -->
+        <text x="12" y="106" font-size="11.5" font-weight="700" fill="#334155">Large Deluxe King (South N-Row)</text>
+        <rect x="220" y="92" width="616" height="20" rx="4" fill="#c4b5fd"/>
+        <text x="846" y="106" font-size="11" font-weight="800" fill="#6d28d9">~44.0 m² Net</text>
+      </svg>
+    </div>
+
+    <div class="tabs" id="roomTabs">
+      <button class="tab-btn active" data-target="rm-varb">Variant B: Lively Coral &amp; Dove-Grey</button>
+      <button class="tab-btn" data-target="rm-vara">Variant A: Warm Desert Neutral</button>
+      <button class="tab-btn" data-target="rm-plan">1:50 FF&amp;E Plan (Sheet ID-201)</button>
+      <button class="tab-btn" data-target="rm-3d">3D Cutaway Plan</button>
+      <button class="tab-btn" data-target="rm-elev">Elevations &amp; MEP (Sheet ID-202)</button>
+    </div>
+
+    <div id="rm-varb" class="tab-panel active">
+      <div class="media-frame">
+        <img src="courtyard_abha_king_room_interior_lively_variant.jpg" alt="Guestroom Variant B Lively Coral and Dove-Grey"/>
+        <div class="media-caption">
+          <span><strong>Variant B — Lively Editorial Palette:</strong> Vibrant burnt-coral tufted chaise, tailored dove-grey drapery, pale-blush off-white walls, stone-and-brass table, and natural editorial daylight</span>
+          <span>Zero Incremental CAPEX vs. Variant A</span>
+        </div>
+      </div>
+    </div>
+    <div id="rm-vara" class="tab-panel">
+      <div class="media-frame">
+        <img src="courtyard_abha_king_room_interior_perspective.jpg" alt="Guestroom Variant A Warm Desert Neutral"/>
+        <div class="media-caption">
+          <span><strong>Variant A — Warm Desert Neutral Palette:</strong> Fluted honey-oak platform King bed, oatmeal lounge chaise, Asiri Al-Qatt carved travertine art, 55&quot; Smart TV media pier, and mobile desk</span>
+          <span>Bay S-3 • 37.85 m² Net</span>
+        </div>
+      </div>
+    </div>
+    <div id="rm-plan" class="tab-panel">
+      <div class="media-frame">
+        <img src="courtyard_abha_king_room_ffe_plan_ID201.png" alt="Dimensioned 1:50 FF&E Plan ID-201"/>
+        <div class="media-caption">
+          <span><strong>Sheet ID-201 (Scale 1:50):</strong> Complete dimensioned FF&amp;E layout (F1–F11, B1–B4), 1,240 mm bed-end clearance, and optimal 3.20 m TV viewing axis</span>
+          <span>24.00 m² Bedroom + 7.61 m² Bath + 6.24 m² Foyer</span>
+        </div>
+      </div>
+    </div>
+    <div id="rm-3d" class="tab-panel">
+      <div class="media-frame" style="max-width:740px; margin:0 auto;">
+        <img src="courtyard_abha_king_room_3d_cutaway.jpg" alt="Guestroom 3D Cutaway Plan"/>
+        <div class="media-caption">
+          <span><strong>3D Cutaway Room Plan:</strong> Item-for-item visualization of Bay S-3 including walk-in rain shower, KSA shattaf sprayer, open wardrobe, and lounge/work zone</span>
+          <span>Indicative FF&amp;E: 82,500–120,500 SAR / Key</span>
+        </div>
+      </div>
+    </div>
+    <div id="rm-elev" class="tab-panel">
+      <div class="media-frame">
+        <img src="courtyard_abha_king_room_elevations_ID202.png" alt="Interior Elevations and MEP Sheet ID-202"/>
+        <div class="media-caption">
+          <span><strong>Sheet ID-202:</strong> Millwork mounting heights (2.80 m / 2.40 m ceilings), 4 smart lighting scenes, STC-52 acoustics, NC-30 FCU &amp; KSA standards</span>
+          <span>Marriott Global Design Submittal Ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: ARCHITECTURAL GALLERY, MATERIALITY & DOCUMENTS -->
+<section id="gallery">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">05 • Architectural Showcase, Material Palette &amp; Deliverables</div>
+        <h2>Branded Hospitality Identity &amp; Project Package</h2>
+      </div>
+      <p class="sec-desc">Seamless material continuity from the branded Welcome Pods and Courtyard Garden lobby straight through to the typical guestroom floors.</p>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="gallery-card">
+        <img src="courtyard_abha_welcome_pods_angle1_arrival.jpg" alt="Welcome Pods Angle 1 Arrival Sightline"/>
+        <div class="gallery-meta">
+          <h4>Main Entrance Arrival Sightline (Angle 1)</h4>
+          <p>Direct 32 m arrival view from the East Main Gate straight through the automated sliding glass door to the sunlit Backyard Garden, with the three branded Welcome Pods positioned cleanly to the right.</p>
+        </div>
+      </div>
+      <div class="gallery-card">
+        <img src="courtyard_abha_welcome_pods_angle2_reverse.jpg" alt="Welcome Pods Angle 2 Reverse Perspective"/>
+        <div class="gallery-meta">
+          <h4>Lobby Reverse Perspective &amp; Brand Wall (Angle 2)</h4>
+          <p>Cross-axis alignment between the circular revolving entrance (right) and automated sliding garden door (left), anchored by halo-lit <strong>COURTYARD / BY MARRIOTT</strong> bronze signage above the Asiri Al-Qatt frieze.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Material Palette Swatches -->
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#c79e72;"></div><div class="swatch-info"><strong>Fluted Honey-Oak</strong><span>Pods, Media Pier &amp; Slats</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#f3ece0;"></div><div class="swatch-info"><strong>Honed Travertine</strong><span>Lobby Floor, Bath &amp; Wall</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#c2553a;"></div><div class="swatch-info"><strong>Burnt-Coral Accent</strong><span>Variant B Chaise &amp; Art</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#7e878e;"></div><div class="swatch-info"><strong>Cool Dove-Grey</strong><span>Blackout Drapery Contrast</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#0f766e;"></div><div class="swatch-info"><strong>Asiri Highland Teal</strong><span>Al-Qatt Geometric Accents</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#6b4f33;"></div><div class="swatch-info"><strong>Brushed Bronze</strong><span>Signage, Pendants &amp; Trim</span></div></div>
+    </div>
+
+    <!-- Linked Project Package Deliverables -->
+    <div class="doc-links">
+      <a class="doc-card" href="Al_Hizam_Abha_Ground_Floor_Spaces_Report.docx">
+        <span>Word Report • CAD Audit</span>
+        <strong>Ground Floor Spaces Report</strong>
+      </a>
+      <a class="doc-card" href="Al_Hizam_Abha_Courtyard_Lobby_Comparison_Report.docx">
+        <span>Word Report • Lobby</span>
+        <strong>Lobby Transformation Report</strong>
+      </a>
+      <a class="doc-card" href="Al_Hizam_Abha_Courtyard_King_Guestroom_FFE_Report.docx">
+        <span>Word Report • FF&amp;E</span>
+        <strong>King Guestroom FF&amp;E Report</strong>
+      </a>
+      <a class="doc-card" href="al_hizam_abha_lobby_3d_styled_viewer.html">
+        <span>Interactive Tool</span>
+        <strong>Full-Screen Lobby Viewer</strong>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>Al-Hizam Hotel Abha — Courtyard by Marriott Concept Profile</strong> &nbsp;|&nbsp;
+  Plot Area: 5,784.00 m² &nbsp;•&nbsp; Total GFA: 41,401.79 m² &nbsp;•&nbsp; 13 Levels (B2–L10) &nbsp;•&nbsp; Abha, Kingdom of Saudi Arabia
+</footer>
+
+<script>
+  // 1. Interactive Vertical Building Stack
+  const stackData = {
+    'L10': {
+      title: 'Level 10 — Sky Wedding Hall & Grand Banquet Deck (2,602.09 m²)',
+      desc: 'Full-floor rooftop event and wedding banquet venue (44.99% coverage) with 3 dedicated event/VIP suites, pre-function foyer, catering service core, and panoramic views across Abha’s mountain skyline.'
+    },
+    'L01-09': {
+      title: 'Levels 01–09 — Typical Guestroom Tower (23,418.81 m² Total)',
+      desc: 'Nine typical hospitality floors at <strong>2,602.09 m² per floor</strong> (44.99% coverage), configured with three single-room tiers (Compact ~28–31 m², Moderate Standard King 37.85 m², and Large Deluxe ~44 m²) plus corner Executive Suites, served by 8 elevators and 4 fire-rated staircases.'
+    },
+    'MEZZ': {
+      title: 'Mezzanine Floor — Commercial Kitchen, Dining & Terrace (1,423.81 m²)',
+      desc: 'Spans 53.43% of the Ground Floor footprint, housing the central commercial F&B production kitchen (linked via dedicated BOH service elevator to The Bistro & Main Restaurant), upper restaurant dining, outdoor terrace, and chiller plant zone.'
+    },
+    'L00': {
+      title: 'Ground Floor (L00) — Grand Lobby, Bistro, Wellness & Courtyard (2,458.53 m²)',
+      desc: '42.50% site coverage framing a sheltered <strong>625 m² central landscaped backyard courtyard</strong>. Includes the redesigned Courtyard Social Hub (3 Welcome Pods, 24/7 Market, Compact Bistro & Lounge, Automated Sliding Garden Door), Main Restaurant (292.9 m²), Modular Meeting Suites (144.6 m²), Fitness Gym (335 m²), and Indoor Pool (394 m²).'
+    },
+    'B1': {
+      title: 'Basement 1 (B1) — Subterranean Parking & BOH Services (5,784.00 m²)',
+      desc: '100% plot utilization providing structured guest parking (part of 277 total hotel bays), dual vehicular entry/exit ramps, BOH receiving, housekeeping/laundry staging, and elevator core access.'
+    },
+    'B2': {
+      title: 'Basement 2 (B2) — Subterranean Parking, Water Storage & MEP (5,784.00 m²)',
+      desc: '100% plot utilization housing lower-level parking bays, 200 m² underground potable/fire water storage tanks (4 tanks), 200 m² sanitary drainage reserve, and central mechanical plant.'
+    }
+  };
+  document.querySelectorAll('.stack-floor').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.stack-floor').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+      const d = stackData[el.dataset.key];
+      document.getElementById('stackDetail').innerHTML = `<h4>${d.title}</h4><p>${d.desc}</p>`;
+    });
+  });
+
+  // 2. Interactive Ground Floor Zone SVG
+  const gfZones = {
+    'lobby': {
+      title: '3 Welcome Reception Pods + 24/7 Market + Upgraded ADA Entry',
+      desc: 'Replaces the rigid front-desk box with three freestanding fluted honey-oak and honed travertine Welcome Pods backed by the halo-lit <strong>COURTYARD / BY MARRIOTT</strong> feature wall, an adjacent 16 m² 24/7 Grab-and-Go Market, hidden 38 m² BOH/Luggage Room, and a revolving entrance flanked by two automated ADA glass sliders.'
+    },
+    'bistro': {
+      title: 'The Bistro & Bar — Compact Central Hub & Expanded Lounge (155 m²)',
+      desc: 'In Option 2, the Bistro bar counter is shortened by 40% toward the east columns—keeping F&B service vibrant while opening wide garden views and expanding indoor seating by +65% (2 plush lounge rugs + 6 round oak Bistro tables = ~62+ indoor seats).'
+    },
+    'garden-door': {
+      title: 'New Automated Bi-Parting Sliding Glass Garden Door & Vestibule',
+      desc: 'Aligned directly on the 32 m Main Entrance arrival axis, providing weather-sealed acoustic/thermal separation while allowing seamless guest walk-out from the lobby across the glazed Courtyard Gallery onto the Backyard Garden Patio.'
+    },
+    'courtyard': {
+      title: 'GF-15 Backyard Landscaped Courtyard Garden & Patio (625.00 m²)',
+      desc: 'Sheltered central outdoor oasis (27.7 × 32.0 m) upgraded in Option 2 with curved stone-plaza lounge sofas, outdoor café tables, and cream shade umbrellas (+24 outdoor seats) capitalizing on Abha’s cool highland climate.'
+    },
+    'media': {
+      title: 'Media Pods, Co-Work Lounge & Street Coffee / VIP Corner',
+      desc: 'Transforms the dead-end NE café into a high-utility Courtyard EMEA Gen 6 business hub featuring 3 curved acoustic Media Pods, a 10-seat oak communal work table with integrated power, and a repurposed Street Coffee / VIP corner.'
+    },
+    'restaurant': {
+      title: 'GF-02 Main All-Day Dining Restaurant (292.86 m²)',
+      desc: 'Generous 18.10 × 16.18 m dining hall anchored in the SW wing, preserving all structural bays while linking directly to The Bistro hub, vertical kitchen service core, and the Backyard Garden patio.'
+    },
+    'meetings': {
+      title: 'Modular Meeting Suites A & B (144.60 m² Combined • 46 Pax)',
+      desc: 'Converts the legacy Oversized Gift Shop (62.5 m²) and Closed Business Lounge (82.1 m²) into two divisible acoustic suites: Executive Boardroom A (16 Pax) and Divisible Hall B (30 Pax) with dedicated corridor entry doors.'
+    },
+    'gym': {
+      title: 'GF-03/11/12 Health Club, Fitness Gym & Sauna Wing (~382 m²)',
+      desc: 'Full hospitality wellness wing along the north-west frontage featuring a 335 m² fitness gym, three dedicated sauna units (34.6 m²), and showers/lockers (12.7 m²) connected to the indoor pool promenade.'
+    },
+    'pool': {
+      title: 'GF-13/14 Indoor Pool & Poolside Promenade (394.2 m²)',
+      desc: 'Includes an 84.2 m² climate-controlled indoor pool (5.46 × 15.42 m) paired with a 310 m² poolside promenade and water-feature gallery bordering the central courtyard.'
+    },
+    'cores': {
+      title: 'GF-18/19 South Restrooms & Vertical Circulation Core',
+      desc: 'Symmetric Men’s and Women’s public restroom banks (49.88 m², 6 stalls) flanked by the South structural shear-wall elevator bank (3 elevators) and enclosed fire-rated staircase.'
+    }
+  };
+  document.querySelectorAll('.gf-zone').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.gf-zone').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      const d = gfZones[el.dataset.zone];
+      document.getElementById('gfZoneDetail').innerHTML = `<h4>${d.title}</h4><p>${d.desc}</p>`;
+    });
+  });
+
+  // 3. Generic Tab Switching
+  function bindTabs(containerId) {
+    const wrap = document.getElementById(containerId);
+    const btns = wrap.querySelectorAll('.tab-btn');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => {
+          b.classList.remove('active');
+          document.getElementById(b.dataset.target).classList.remove('active');
+        });
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+  }
+  bindTabs('gfTabs');
+  bindTabs('roomTabs');
+
+  // 4. Before/After Wipe Slider
+  const box = document.getElementById('compareBox');
+  const after = document.getElementById('afterImg');
+  const line = document.getElementById('sliderLine');
+  let drag = false;
+  const move = (cx) => {
+    const r = box.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((cx - r.left) / r.width) * 100));
+    after.style.clipPath = `inset(0 0 0 ${pct}%)`;
+    line.style.left = pct + '%';
+  };
+  box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); move(e.clientX); });
+  box.addEventListener('pointermove', e => { if (drag) move(e.clientX); });
+  box.addEventListener('pointerup', () => { drag = false; });
+</script>
+</body>
+</html>
