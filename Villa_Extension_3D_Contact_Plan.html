@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Villa Extension Plan — Points of Contact | Hussain Ali (ARI-26)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-foreground: #ffffff;
+      --link: #38bdf8;
+      --error: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f1f5f9;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #0284c7;
+        --primary-foreground: #ffffff;
+        --link: #0284c7;
+        --error: #dc2626;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--background);
+      color: var(--foreground);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+    canvas.gl-layer, canvas.hud-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    canvas.hud-layer { pointer-events: none; }
+    .pin-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .contact-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px 2px 4px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.32);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease;
+    }
+    .contact-pin:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+      z-index: 30;
+    }
+    .contact-pin.active {
+      transform: translate(-50%, -50%) scale(1.14);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.55), 0 6px 18px rgba(0,0,0,0.45);
+      z-index: 40;
+    }
+    .contact-pin.dimmed { opacity: 0.42; }
+    .pin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    .pill-btn {
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="flex flex-col h-full w-full min-w-0">
+
+    <!-- Top Header Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] bg-[var(--card)] shrink-0 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0"
+             style="background: var(--primary); color: var(--primary-foreground);">
+          3D
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-semibold leading-tight truncate">
+            Hussain Ali Villa Extension — 3D Contact &amp; Tie-In Plan
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            ARI Project No. 26 (Janusan, Bahrain) · GF +69.1 m² · FF +53.6 m² · 8 Old-House Contact Interfaces
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Camera Presets + Mobile Inspector Toggle -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="hidden md:flex items-center gap-1 bg-[var(--background)] p-0.5 rounded-lg border border-[var(--border)] text-xs">
+          <button data-cam="overview" class="cam-btn pill-btn px-2 py-1 rounded-md font-medium">Overview</button>
+          <button data-cam="north" class="cam-btn pill-btn px-2 py-1 rounded-md font-medium">North Tie-In</button>
+          <button data-cam="east" class="cam-btn pill-btn px-2 py-1 rounded-md font-medium">East Tie-In</button>
+          <button data-cam="sw" class="cam-btn pill-btn px-2 py-1 rounded-md font-medium">SW Maid</button>
+          <button data-cam="sub" class="cam-btn pill-btn px-2 py-1 rounded-md font-medium">Footings</button>
+          <button data-cam="top" class="cam-btn pill-btn px-2 py-1 rounded-md font-medium">Top Plan</button>
+        </div>
+        <button id="btn-proj" class="pill-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--primary)]">
+          Perspective
+        </button>
+        <button id="btn-drawer" class="lg:hidden pill-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold"
+                style="background: var(--primary); color: var(--primary-foreground);">
+          Contacts (8)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body: 3D Viewport + Inspector Sidebar -->
+    <div class="flex flex-1 min-h-0 relative overflow-hidden">
+
+      <!-- Left/Center 3D Viewport Column -->
+      <div class="flex-1 flex flex-col min-w-0 min-h-0 relative">
+
+        <!-- Interactive Control Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-b border-[var(--border)] bg-[var(--card)]/90 text-xs shrink-0 z-10">
+          <!-- Floor Level Slice -->
+          <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap scroll-thin py-0.5">
+            <span class="text-[var(--muted-foreground)] font-medium mr-1">Level:</span>
+            <button data-level="all" class="lvl-btn pill-btn px-2 py-1 rounded-md border border-transparent font-medium">All Floors</button>
+            <button data-level="sub" class="lvl-btn pill-btn px-2 py-1 rounded-md border border-transparent font-medium">Substructure</button>
+            <button data-level="gf" class="lvl-btn pill-btn px-2 py-1 rounded-md border border-transparent font-medium">Ground Floor</button>
+            <button data-level="ff" class="lvl-btn pill-btn px-2 py-1 rounded-md border border-transparent font-medium">First Floor</button>
+            <button data-level="roof" class="lvl-btn pill-btn px-2 py-1 rounded-md border border-transparent font-medium">Roof &amp; Flashing</button>
+          </div>
+
+          <!-- Layer Toggles & Explode Slider -->
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+              <span>Explode</span>
+              <input id="rng-explode" type="range" min="0" max="100" value="0" class="w-16 sm:w-20 accent-[var(--primary)]" />
+            </label>
+            <div class="flex items-center gap-1 bg-[var(--background)] p-0.5 rounded-md border border-[var(--border)]">
+              <span class="px-1.5 text-[var(--muted-foreground)]">Old Villa:</span>
+              <button data-old="ghost" class="old-btn pill-btn px-2 py-0.5 rounded font-medium">X-Ray</button>
+              <button data-old="solid" class="old-btn pill-btn px-2 py-0.5 rounded font-medium">Solid</button>
+              <button data-old="hide" class="old-btn pill-btn px-2 py-0.5 rounded font-medium">Off</button>
+            </div>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input id="chk-struct" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Structure</span>
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input id="chk-contacts" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Contacts</span>
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input id="chk-labels" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Labels</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3D Canvas Container -->
+        <div id="viewport" class="canvas-wrap flex-1">
+          <canvas id="gl-canvas" class="gl-layer"></canvas>
+          <canvas id="hud-canvas" class="hud-layer"></canvas>
+          <div id="pin-layer" class="pin-layer"></div>
+
+          <!-- Floating Legend (Bottom-Left) -->
+          <div class="absolute bottom-3 left-3 z-10 pointer-events-auto max-w-[270px] rounded-xl border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur px-3 py-2 text-xs shadow-sm">
+            <div class="font-semibold mb-1.5 flex items-center justify-between gap-2">
+              <span>Contact &amp; Model Legend</span>
+              <button id="btn-reset" class="text-[var(--link)] hover:underline font-medium">Reset View</button>
+            </div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[var(--muted-foreground)]">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#ef4444"></span>Breakthrough</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#f59e0b"></span>Footing Seam</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#3b82f6"></span>Dowel / Tie-In</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#a855f7"></span>Roof Flashing</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#14b8a6"></span>New Extension</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:#64748b"></span>Existing Villa</div>
+            </div>
+            <div class="mt-1.5 pt-1.5 border-t border-[var(--border)] text-[var(--muted-foreground)] flex items-center justify-between">
+              <span>Drag: Orbit · Right-Drag: Pan · Scroll: Zoom</span>
+            </div>
+          </div>
+
+          <!-- Active Elevation Badge (Top-Left) -->
+          <div id="elev-badge" class="absolute top-3 left-3 z-10 pointer-events-none rounded-lg border border-[var(--border)] bg-[var(--card)]/85 backdrop-blur px-2.5 py-1.5 text-xs">
+            <div class="font-semibold" id="elev-title">Full 3D Model</div>
+            <div class="text-[var(--muted-foreground)]" id="elev-range">Elev -1.50m (SF1/SF2) to +10.60m (Stair Roof)</div>
+          </div>
+
+          <!-- Compass & Qibla Badge (Top-Right of Viewport) -->
+          <div class="absolute top-3 right-3 z-10 pointer-events-none rounded-xl border border-[var(--border)] bg-[var(--card)]/85 backdrop-blur p-2 flex flex-col items-center text-xs shadow-sm">
+            <svg id="compass-svg" width="44" height="44" viewBox="-24 -24 48 48">
+              <circle cx="0" cy="0" r="20" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.2"/>
+              <g id="compass-needle">
+                <polygon points="0,-16 4,-2 -4,-2" fill="#ef4444"/>
+                <polygon points="0,16 4,2 -4,2" fill="currentColor" fill-opacity="0.35"/>
+                <text x="0" y="-17" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" dy="1">N</text>
+              </g>
+            </svg>
+            <span class="text-[var(--muted-foreground)] leading-none mt-0.5">Plan North</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Points of Contact Inspector -->
+      <aside id="sidebar"
+             class="fixed lg:static inset-y-0 right-0 z-30 w-80 sm:w-96 lg:w-[360px] max-w-[92vw] border-l border-[var(--border)] bg-[var(--card)] flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+        <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--border)] shrink-0">
+          <div>
+            <h2 class="text-sm font-semibold">Points of Contact (8 Interfaces)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any contact point to isolate &amp; inspect in 3D</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-clear-sel" class="hidden text-xs px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">Show All</button>
+            <button id="btn-close-drawer" class="lg:hidden px-2 py-1 rounded border border-[var(--border)] text-xs">Close</button>
+          </div>
+        </div>
+
+        <!-- Mobile Camera Quick Bar inside drawer -->
+        <div class="flex md:hidden items-center gap-1 px-3 py-2 border-b border-[var(--border)] overflow-x-auto whitespace-nowrap text-xs shrink-0">
+          <button data-cam="overview" class="cam-btn pill-btn px-2 py-1 rounded border border-[var(--border)]">Overview</button>
+          <button data-cam="north" class="cam-btn pill-btn px-2 py-1 rounded border border-[var(--border)]">North</button>
+          <button data-cam="east" class="cam-btn pill-btn px-2 py-1 rounded border border-[var(--border)]">East</button>
+          <button data-cam="sw" class="cam-btn pill-btn px-2 py-1 rounded border border-[var(--border)]">SW Maid</button>
+          <button data-cam="sub" class="cam-btn pill-btn px-2 py-1 rounded border border-[var(--border)]">Footings</button>
+          <button data-cam="top" class="cam-btn pill-btn px-2 py-1 rounded border border-[var(--border)]">Top</button>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="flex items-center gap-1 px-3 py-2 border-b border-[var(--border)] overflow-x-auto whitespace-nowrap text-xs shrink-0">
+          <button data-cat="all" class="cat-btn pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] font-medium">All (8)</button>
+          <button data-cat="breakthrough" class="cat-btn pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] font-medium">Breakthroughs</button>
+          <button data-cat="foundation" class="cat-btn pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] font-medium">Footings</button>
+          <button data-cat="flashing" class="cat-btn pill-btn px-2.5 py-1 rounded-full border border-[var(--border)] font-medium">Roof &amp; Flashing</button>
+        </div>
+
+        <!-- Selected Contact Deep Detail Panel -->
+        <div id="detail-card" class="hidden border-b border-[var(--border)] bg-[var(--background)] px-3.5 py-3 text-xs shrink-0"></div>
+
+        <!-- Scrollable Contact List -->
+        <div id="contact-list" class="flex-1 overflow-y-auto scroll-thin p-2.5 space-y-2"></div>
+
+        <!-- Summary Footer -->
+        <div class="px-3.5 py-2 border-t border-[var(--border)] bg-[var(--background)]/60 text-xs text-[var(--muted-foreground)] shrink-0">
+          <div class="flex justify-between">
+            <span>Structural Tie-Ins:</span>
+            <span class="font-medium text-[var(--foreground)]">~180 Epoxy Y10/Y12 Dowels + EML</span>
+          </div>
+          <div class="flex justify-between mt-0.5">
+            <span>Extension Frame:</span>
+            <span class="font-medium text-[var(--foreground)]">SF1/SF2 · 19 Cols · B1 · HCS 150</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. ARCHITECTURAL & STRUCTURAL DATA (ARI PROJECT NO. 26 — HUSSAIN ALI)
+  // Coordinate System:
+  //   X = East (meters, Grid A'=0 .. Grid I=20.80)
+  //   Y = Elevation (meters, Road=0.00, Footings=-1.50, GF=+0.95, FF=+4.30, Roof=+7.70, Parapet=+8.70, Upper=+10.60)
+  //   Z = South (meters, Grid 1=0 .. Grid 7=27.10)
+  // =========================================================================
+
+  const GRIDS_X = [
+    { label: "A'", x: 0.000 },
+    { label: "A",  x: 3.175 },
+    { label: "B",  x: 6.000 },
+    { label: "C",  x: 7.800 },
+    { label: "C'", x: 9.600 },
+    { label: "D",  x: 11.825 },
+    { label: "E",  x: 14.050 },
+    { label: "F",  x: 16.350 },
+    { label: "G",  x: 17.650 },
+    { label: "H",  x: 18.925 },
+    { label: "I",  x: 20.800 }
+  ];
+
+  const GRIDS_Z = [
+    { label: "1", z: 0.000 },
+    { label: "2", z: 2.250 },
+    { label: "3", z: 4.725 },
+    { label: "4", z: 5.925 },
+    { label: "5", z: 9.825 },
+    { label: "6", z: 18.675 },
+    { label: "7", z: 27.100 }
+  ];
+
+  const northZ = (x) => 0.315 * (x - 3.175);
+  const westX  = (z) => 3.175 - (3.175 / 27.100) * z;
+
+  const ELEV = {
+    FOOT_BOT: -1.45,
+    FOOT_TOP: -1.05,
+    GB_BOT:   +0.45,
+    GB_TOP:   +0.85,
+    ROAD:     0.00,
+    PAVE:     0.30,
+    GF:       0.95,
+    FF_SLAB:  4.10,
+    FF:       4.30,
+    MAID_PAR: 5.15,
+    ROOF_SL:  7.50,
+    ROOF:     7.70,
+    PARAPET:  8.70,
+    UPPER:    10.60
+  };
+
+  // Footprint polygons in [x, z] (meters)
+  const POLY_PLOT = [
+    [3.175, 0.000],
+    [20.20, northZ(20.20)],
+    [17.65, 13.00],
+    [20.80, 14.00],
+    [20.80, 27.10],
+    [0.000, 27.10]
+  ];
+
+  const POLY_EXISTING = [
+    [4.70, 4.725], [11.825, 4.725], [11.825, 5.925], [16.45, 5.925],
+    [16.45, 9.825], [16.20, 9.825], [16.20, 18.675], [4.30, 18.675],
+    [4.30, 9.825], [4.70, 9.825]
+  ];
+
+  const POLY_STAIR_PENTHOUSE = [
+    [4.30, 12.20], [7.00, 12.20], [7.00, 18.675], [4.30, 18.675]
+  ];
+
+  const POLY_GARAGE = [
+    [16.80, 19.60], [20.70, 19.60], [20.70, 27.00], [16.80, 27.00]
+  ];
+
+  // Extension Wings (matched to A-101, A-102, A-103, N-101, S-103, S-104)
+  const POLY_NW_EXT = [
+    [3.175, 0.000],
+    [9.600, northZ(9.600)],
+    [9.600, 4.725],
+    [westX(4.725), 4.725]
+  ];
+
+  // NW Bath dropped slab (FF) between C=7.80 and C'=9.60
+  const POLY_NW_BATH = [
+    [7.800, northZ(7.800)],
+    [9.600, northZ(9.600)],
+    [9.600, 4.725],
+    [7.800, 4.725]
+  ];
+
+  // NW Majlis / Dresser (excl. Bath)
+  const POLY_NW_MAIN = [
+    [3.175, 0.000],
+    [7.800, northZ(7.800)],
+    [7.800, 4.725],
+    [westX(4.725), 4.725]
+  ];
+
+  // Open Lightwell Shaft (C' to D)
+  const POLY_LIGHTWELL = [
+    [9.600, northZ(9.600)],
+    [11.825, northZ(11.825)],
+    [11.825, 4.725],
+    [9.600, 4.725]
+  ];
+
+  // NE + East Extension Wing (2 Storeys: Dirty Kitchen/Store/Laundry on GF; Expanded Bed/Dresser/2 Baths on FF)
+  const POLY_NE_EAST = [
+    [11.825, northZ(11.825)],
+    [19.65, northZ(19.65)],
+    [17.75, 12.40],
+    [16.20, 12.40],
+    [16.20, 9.825],
+    [16.45, 9.825],
+    [16.45, 5.925],
+    [11.825, 5.925]
+  ];
+
+  // Split NE/East into convex sub-polygons for clean slab/floor triangulation
+  const POLY_NE_NORTH = [
+    [11.825, northZ(11.825)],
+    [16.45, northZ(16.45)],
+    [16.45, 5.925],
+    [11.825, 5.925]
+  ];
+  const POLY_EAST_TOP = [
+    [16.45, northZ(16.45)],
+    [19.65, northZ(19.65)],
+    [18.42, 9.825],
+    [16.45, 9.825]
+  ];
+  const POLY_EAST_BOT = [
+    [16.20, 9.825],
+    [18.42, 9.825],
+    [17.75, 12.40],
+    [16.20, 12.40]
+  ];
+  // FF Dropped Bathroom Slabs in East Wing (per S-104 hatched bays)
+  const POLY_EAST_BATH1 = [
+    [16.45, 7.60],
+    [19.00, 7.60],
+    [18.42, 9.825],
+    [16.45, 9.825]
+  ];
+  const POLY_EAST_BATH2 = [
+    [16.20, 9.825],
+    [18.42, 9.825],
+    [17.75, 12.40],
+    [16.20, 12.40]
+  ];
+
+  // SW Maid Room + Bath Extension (GF Only, Roof at +4.30m)
+  const POLY_SW_MAID = [
+    [westX(13.55), 13.55],
+    [4.30, 13.55],
+    [4.30, 18.675],
+    [westX(18.675), 18.675]
+  ];
+
+  // South FF Balcony -> Pantry Conversion (within existing footprint along Grid 6)
+  const POLY_PANTRY = [
+    [7.40, 17.00], [13.20, 17.00], [13.20, 18.675], [7.40, 18.675]
+  ];
+
+  // Structural Columns per Sheet S-103 (x, z, type, floors: 1 or 2, touchesOld)
+  const COLUMNS = [
+    { x: 3.175,  z: 0.000,         type: 'C1', floors: 2, contact: false },
+    { x: 2.68,   z: 4.725,         type: 'C1', floors: 2, contact: false },
+    { x: 4.70,   z: 4.725,         type: 'C1', floors: 2, contact: true  },
+    { x: 7.80,   z: northZ(7.80),  type: 'C1', floors: 2, contact: false },
+    { x: 7.80,   z: 4.725,         type: 'C1', floors: 2, contact: true  },
+    { x: 9.60,   z: northZ(9.60),  type: 'C1', floors: 2, contact: false },
+    { x: 9.60,   z: 4.725,         type: 'C1', floors: 2, contact: true  },
+    { x: 11.825, z: northZ(11.825),type: 'C1', floors: 2, contact: false },
+    { x: 11.825, z: 4.725,         type: 'C1', floors: 2, contact: true  },
+    { x: 11.825, z: 5.925,         type: 'C1', floors: 2, contact: true  },
+    { x: 16.45,  z: northZ(16.45), type: 'C1', floors: 2, contact: false },
+    { x: 16.45,  z: 5.925,         type: 'C3', floors: 2, contact: true  },
+    { x: 19.65,  z: northZ(19.65), type: 'C1', floors: 2, contact: false },
+    { x: 18.60,  z: 9.15,          type: 'C1', floors: 2, contact: false },
+    { x: 16.35,  z: 9.825,         type: 'C1', floors: 2, contact: true  },
+    { x: 17.75,  z: 12.40,         type: 'C1', floors: 2, contact: false },
+    { x: 16.20,  z: 12.40,         type: 'C1', floors: 2, contact: true  },
+    { x: 1.62,   z: 13.55,         type: 'C1', floors: 1, contact: false },
+    { x: 4.30,   z: 13.55,         type: 'C1', floors: 1, contact: true  },
+    { x: 1.02,   z: 18.675,        type: 'C1', floors: 1, contact: false },
+    { x: 4.30,   z: 18.675,        type: 'C1', floors: 1, contact: true  }
+  ];
+
+  // Strip Footings (SF1 = 0.70m centric, SF2 = 0.60m eccentric along boundaries & old house)
+  const FOOTINGS = [
+    // NW Wing
+    { a: [3.175, 0.00],   b: [9.60, northZ(9.60)],  w: 0.60, type: 'SF2', contact: false },
+    { a: [3.175, 0.00],   b: [2.68, 4.725],         w: 0.60, type: 'SF2', contact: false },
+    { a: [2.68, 4.725],   b: [4.70, 4.725],         w: 0.70, type: 'SF1', contact: false },
+    { a: [4.70, 4.725],   b: [9.60, 4.725],         w: 0.60, type: 'SF2', contact: true  },
+    { a: [7.80, northZ(7.80)], b: [7.80, 4.725],    w: 0.70, type: 'SF1', contact: false },
+    { a: [9.60, northZ(9.60)], b: [9.60, 4.725],    w: 0.70, type: 'SF1', contact: false },
+    // Lightwell north & south tie
+    { a: [9.60, northZ(9.60)], b: [11.825, northZ(11.825)], w: 0.60, type: 'SF2', contact: false },
+    { a: [9.60, 4.725],   b: [11.825, 4.725],       w: 0.60, type: 'SF2', contact: true  },
+    // NE + East Wing
+    { a: [11.825, northZ(11.825)], b: [19.65, northZ(19.65)], w: 0.60, type: 'SF2', contact: false },
+    { a: [11.825, northZ(11.825)], b: [11.825, 5.925], w: 0.70, type: 'SF1', contact: true },
+    { a: [11.825, 5.925], b: [16.45, 5.925],        w: 0.60, type: 'SF2', contact: true  },
+    { a: [16.45, northZ(16.45)], b: [16.45, 5.925], w: 0.70, type: 'SF1', contact: false },
+    { a: [19.65, northZ(19.65)], b: [17.75, 12.40], w: 0.60, type: 'SF2', contact: false },
+    { a: [16.45, 5.925],  b: [16.45, 9.825],        w: 0.60, type: 'SF2', contact: true  },
+    { a: [16.20, 9.825],  b: [16.20, 12.40],        w: 0.60, type: 'SF2', contact: true  },
+    { a: [16.20, 12.40],  b: [17.75, 12.40],        w: 0.70, type: 'SF1', contact: false },
+    { a: [16.45, 9.40],   b: [18.55, 9.40],         w: 0.70, type: 'SF1', contact: false },
+    // SW Maid Room Wing
+    { a: [1.62, 13.55],   b: [4.30, 13.55],         w: 0.70, type: 'SF1', contact: false },
+    { a: [1.62, 13.55],   b: [1.02, 18.675],        w: 0.60, type: 'SF2', contact: false },
+    { a: [1.02, 18.675],  b: [4.30, 18.675],        w: 0.70, type: 'SF1', contact: false },
+    { a: [4.30, 13.55],   b: [4.30, 18.675],        w: 0.60, type: 'SF2', contact: true  }
+  ];
+
+  // 8 Engineering Points of Contact with the Existing Old Villa
+  const CONTACTS = [
+    {
+      id: 'C1',
+      code: 'C1',
+      title: 'Substructure Strip Footings Next to Old Villa',
+      short: 'SF1/SF2 Footing Interface',
+      category: 'foundation',
+      color: '#f59e0b',
+      rgb: [0.96, 0.62, 0.04],
+      grid: 'Grids 3, 4, F & West Wall (5–6)',
+      elev: '-1.50m to +0.95m (Substructure)',
+      levelPreset: 'sub',
+      pin: [11.825, -0.35, 5.20],
+      cam: { yaw: 0.62, pitch: 0.56, dist: 24, target: [10.5, 0.0, 7.5] },
+      rooms: 'All 3 Extension Wings ↔ Existing Villa Plinth & Footings',
+      sheets: 'S-103, S-106, G-102',
+      summary: 'New eccentric strip footings SF2 (600×400mm) and ground beams GB1 (200×400mm) excavate to -1.50m directly alongside the existing villa footings across the North, East, and SW perimeters.',
+      specs: [
+        'Hand-excavate & cast in short staggered bays to prevent undermining old footings',
+        '1,000mm soil replacement beneath footings (600mm boulders + 400mm Type-B fill, SBC ≥ 200 kN/m²)',
+        'Cork-pack expansion joint separating new 100mm GF slab-on-grade from existing walls',
+        '2 coats bituminous tanking (1000µm) + 1000G polythene on all buried faces'
+      ],
+      risk: 'CRITICAL SITE RISK: Do NOT machine-trench continuously along existing villa walls; verify existing footing depth by trial pits first.'
+    },
+    {
+      id: 'C2',
+      code: 'C2',
+      title: 'GF North-West Majlis & Bath Breakthrough',
+      short: 'GF Majlis Wall Cut',
+      category: 'breakthrough',
+      color: '#ef4444',
+      rgb: [0.94, 0.27, 0.27],
+      grid: "Grid B–C' along Grid 3",
+      elev: '+0.95m to +4.30m (Ground Floor)',
+      levelPreset: 'gf',
+      pin: [6.40, 2.75, 4.725],
+      cam: { yaw: -0.52, pitch: 0.44, dist: 14.5, target: [6.5, 2.4, 4.5] },
+      rooms: 'New GF Majlis & Bath ↔ Existing Salon / Dining',
+      sheets: 'A-102, S-103, S-104, S-105',
+      summary: 'Controlled structural breakthrough through the existing North exterior wall connecting the new Majlis & Guest Bath into the existing ground-floor living/dining hall.',
+      specs: [
+        'Temporary steel propping before saw-cutting existing masonry wall',
+        'Install new RC lintel (200×300/400mm, 200mm min bearing per S-105) over opening',
+        '3× new C1 columns (200×400) placed tight against existing Grid 3 wall to carry new B1 beam',
+        'Epoxy-grouted Y10/Y12 dowel bars every 3 block courses + galvanized EML strips at all plaster seams'
+      ],
+      risk: 'Check for concealed vertical columns, water risers, or electrical conduits in the existing Grid 3 wall prior to cutting.'
+    },
+    {
+      id: 'C3',
+      code: 'C3',
+      title: 'GF North-East Dirty Kitchen Breakthrough',
+      short: 'GF Kitchen Wall Cut',
+      category: 'breakthrough',
+      color: '#ef4444',
+      rgb: [0.94, 0.27, 0.27],
+      grid: 'Grid D–F along Grid 4',
+      elev: '+0.95m to +4.30m (Ground Floor)',
+      levelPreset: 'gf',
+      pin: [14.15, 2.75, 5.925],
+      cam: { yaw: 0.42, pitch: 0.44, dist: 14.0, target: [14.2, 2.4, 5.8] },
+      rooms: 'New Dirty Kitchen ↔ Existing Kitchen',
+      sheets: 'A-102, S-103, S-104',
+      summary: 'Breakthrough through the stepped North exterior kitchen wall along Grid 4 linking the existing kitchen directly into the new Dirty Kitchen and Store.',
+      specs: [
+        'Controlled opening with new RC lintel & concrete-filled block jambs (2×Y10 per S-102)',
+        'New C1 column at D/4 and heavy C3 column (200×600) at F/4 carrying North & East B1 beams',
+        'Wet-area polyurethane waterproofing with 200mm upturn against existing kitchen floor/wall',
+        'PPR water supply & UPVC drainage tie-in to existing kitchen stacks and external manholes'
+      ],
+      risk: 'Coordinate existing kitchen drainage slope and gas/electrical isolation before opening Grid 4 wall.'
+    },
+    {
+      id: 'C4',
+      code: 'C4',
+      title: 'GF East Wall Abutment (Store & Laundry)',
+      short: 'GF East Utility Seam',
+      category: 'tiein',
+      color: '#3b82f6',
+      rgb: [0.23, 0.51, 0.96],
+      grid: 'Grid F along Grid 4–5.4',
+      elev: '+0.95m to +4.30m (Ground Floor)',
+      levelPreset: 'gf',
+      pin: [16.35, 2.75, 9.20],
+      cam: { yaw: 1.18, pitch: 0.42, dist: 14.5, target: [16.5, 2.4, 9.0] },
+      rooms: 'New Store & Laundry ↔ Existing East Exterior Wall',
+      sheets: 'A-102, S-103, S-104',
+      summary: 'New East utility wing (Store & Laundry) abuts the existing East wall along Grid F with an independent column/beam frame and controlled internal service access.',
+      specs: [
+        'Independent RC columns (C3 at F/4, C1 at F/5 & F/5.4) avoid adding gravity load onto old East wall',
+        'Vertical masonry abutment tied with Hilti/epoxy Y10 dowels @ 3 courses + EML mesh',
+        'HCS 150 First Floor slab bears on new B1 edge beams running parallel to existing wall',
+        'Hack existing external plaster/paint along contact strip for full plaster & waterproofing bond'
+      ],
+      risk: 'Old external facade acrylic paint must be completely hacked off along the abutment line before new plastering or waterproofing.'
+    },
+    {
+      id: 'C5',
+      code: 'C5',
+      title: 'SW Maid Room Abutment & Lower Roof Flashing',
+      short: 'SW Maid Wall & Roof Seam',
+      category: 'flashing',
+      color: '#a855f7',
+      rgb: [0.66, 0.33, 0.97],
+      grid: 'West Wall between Grid 5–6',
+      elev: '+0.95m to +5.15m (1-Storey Wing)',
+      levelPreset: 'all',
+      pin: [4.30, 4.45, 16.10],
+      cam: { yaw: -2.25, pitch: 0.38, dist: 14.5, target: [3.6, 3.0, 16.0] },
+      rooms: 'New SW Maid Room & Bath ↔ Existing West Staircase Wall',
+      sheets: 'A-102, A-103, A-201, A-202, S-103, S-104, TH-02',
+      summary: 'Single-storey Maid Room & Bath abuts the two-storey Existing West Staircase wall; requires both vertical wall tie-ins and a watertight horizontal roof flashing junction at +4.30m.',
+      specs: [
+        '2× new C1 columns pinned alongside existing West wall (Y=13.55m & Grid 6) on SF2 footing',
+        'HCS 150 Maid Room roof slab at +4.30m separated by compressible joint filler from old wall',
+        'Critical roof-to-wall seam: 3-coat cementitious WP + 75mm PU foam upturned 200mm into chased counter-flashing on old West wall',
+        '0.85m roof parapet along outer West/North/South edges with metal coping flashing'
+      ],
+      risk: 'HIGH LEAK RISK: Horizontal roof-to-vertical-wall junction at +4.30m sits directly below upper-storey rain runoff — chase flashing securely into existing masonry.'
+    },
+    {
+      id: 'C6',
+      code: 'C6',
+      title: 'FF NW Master Dresser/Bath & Lightwell Junction',
+      short: 'FF NW Breakthrough + Shaft',
+      category: 'breakthrough',
+      color: '#ef4444',
+      rgb: [0.94, 0.27, 0.27],
+      grid: "Grid B–D along Grid 3 (incl. C'–D Shaft)",
+      elev: '+4.30m to +7.70m (First Floor)',
+      levelPreset: 'ff',
+      pin: [8.40, 5.95, 4.725],
+      cam: { yaw: -0.38, pitch: 0.48, dist: 14.5, target: [8.2, 5.5, 4.2] },
+      rooms: 'New FF Dresser, Bath & Lightwell ↔ Existing NW Bedroom',
+      sheets: 'A-103, S-104, S-106, TH-02',
+      summary: 'First Floor breakthrough from existing NW Bedroom into the new Dresser & En-Suite Bath (cast-in-situ dropped slab), flanking the open-to-sky Lightwell Shaft at C\'–D.',
+      specs: [
+        'Breakthrough opening in existing FF North wall with RC lintel & epoxy-doweled jambs',
+        'Cast-in-situ 150mm dropped RC bathroom slab (300mm drop step per S-104/S-106) at C–C\'',
+        'Open Lightwell shaft (C\'–D) walls built with 200mm EWA insulated blocks (per G-102 thermal rules)',
+        'Continuous waterproofing membrane & 200mm upturn along existing bedroom wall behind new bath'
+      ],
+      risk: 'Verify existing FF slab level (+4.30m) exact screed elevation before pouring new HCS topping so bedroom-to-dresser floor is flush.'
+    },
+    {
+      id: 'C7',
+      code: 'C7',
+      title: 'FF NE Wall Removal & East En-Suite Tie-Ins',
+      short: 'FF NE/East Major Opening',
+      category: 'breakthrough',
+      color: '#ef4444',
+      rgb: [0.94, 0.27, 0.27],
+      grid: 'Grid 4 (D–F) & East Wall (F, 4–5.4)',
+      elev: '+4.30m to +7.70m (First Floor)',
+      levelPreset: 'ff',
+      pin: [15.80, 5.95, 6.80],
+      cam: { yaw: 0.88, pitch: 0.46, dist: 15.0, target: [15.4, 5.5, 7.6] },
+      rooms: 'Expanded NE Bedroom, Dresser & 2 Baths ↔ Existing NE & SE Bedrooms',
+      sheets: 'A-103, S-104, S-106, BOQ 1.02',
+      summary: 'Largest First Floor structural intervention: removal of the existing NE Bedroom North wall/partition (Grid 4) plus East wall breakthroughs into the new Dresser and two dropped-slab Baths.',
+      specs: [
+        'Full temporary shoring of existing roof slab before demolishing Grid 4 NE wall/partition',
+        'New B1 beam (200×500) + C3 column (200×600 at F/4) carries new HCS 150 roof & FF slabs cleanly',
+        '2× cast-in-situ dropped RC bathroom slabs along East wing (S-104 hatched bays) with flood testing',
+        'Epoxy Y12 dowels + EML strips across every vertical & floor-level seam into existing bedrooms'
+      ],
+      risk: 'CRITICAL STRUCTURAL CHECK: Confirm whether existing Grid 4 FF wall is load-bearing or non-load-bearing before demolition; keep roof propped until new support is verified.'
+    },
+    {
+      id: 'C8',
+      code: 'C8',
+      title: 'Main Roof & Parapet Seam + South Balcony Enclosure',
+      short: 'Roof Waterproofing Seam',
+      category: 'flashing',
+      color: '#a855f7',
+      rgb: [0.66, 0.33, 0.97],
+      grid: 'L-Seam Grids 3/4/F (+7.70–8.70m) & Grid 6 FF',
+      elev: '+7.70m to +8.70m (Roof & Parapet)',
+      levelPreset: 'roof',
+      pin: [12.50, 8.35, 5.925],
+      cam: { yaw: 0.65, pitch: 0.52, dist: 21.0, target: [11.5, 7.2, 6.8] },
+      rooms: 'New North/East Roof ↔ Existing Roof (+ South FF Balcony → Pantry)',
+      sheets: 'A-103, A-105, A-201, S-104, TH-02 Detail 10',
+      summary: 'Continuous L-shaped roof slab & parapet waterproofing seam where new North/East HCS 150 roofs meet the existing villa roof, plus enclosing the existing South FF Balcony into a Pantry.',
+      specs: [
+        'Movement/expansion joint at +7.70m between new HCS 150 roof topping and existing roof slab',
+        'Continuous TH-02 roof build-up: 3-coat WP + 75mm EWA PU spray foam + geotextile + 1:80 slope screed + cool roof coating',
+        'Metal counter-flashing & parapet coping tie-in at +8.70m along existing roof parapet junctions',
+        'South Facade (Grid 6, FF): Remove existing balcony railing & enclose into Pantry (W5 window + EWA insulated blockwork)'
+      ],
+      risk: 'Slope screed (1:80) must drain AWAY from the old-to-new roof seam toward rainwater outlets so ponding never sits on the movement joint.'
+    }
+  ];
+
+  // Room labels in 3D [x, y, z, text, levelTag]
+  const ROOM_LABELS = [
+    // Ground Floor
+    { x: 5.5,  y: 2.3, z: 2.6,  text: 'MAJLIS (NEW)',         lvl: 'gf' },
+    { x: 8.7,  y: 2.3, z: 3.4,  text: 'BATH',                 lvl: 'gf' },
+    { x: 10.7, y: 2.6, z: 3.6,  text: 'LIGHTWELL',            lvl: 'gf' },
+    { x: 14.2, y: 2.3, z: 4.5,  text: 'DIRTY KITCHEN',        lvl: 'gf' },
+    { x: 17.8, y: 2.3, z: 6.7,  text: 'STORE',                lvl: 'gf' },
+    { x: 17.2, y: 2.3, z: 10.6, text: 'LAUNDRY',              lvl: 'gf' },
+    { x: 2.7,  y: 2.3, z: 16.5, text: 'MAID ROOM + BATH',     lvl: 'gf' },
+    { x: 10.2, y: 2.2, z: 12.2, text: 'EXISTING VILLA (GF)',  lvl: 'gf', muted: true },
+    { x: 18.7, y: 2.0, z: 23.3, text: 'EXISTING GARAGE',      lvl: 'all', muted: true },
+    // First Floor
+    { x: 5.6,  y: 5.7, z: 2.6,  text: 'FF DRESSER (NEW)',     lvl: 'ff' },
+    { x: 8.7,  y: 5.7, z: 3.4,  text: 'FF BATH (DROP SLAB)',  lvl: 'ff' },
+    { x: 10.7, y: 5.9, z: 3.6,  text: 'OPEN SHAFT',           lvl: 'ff' },
+    { x: 14.2, y: 5.7, z: 4.5,  text: 'NE BEDROOM EXP.',      lvl: 'ff' },
+    { x: 17.8, y: 5.7, z: 6.5,  text: 'FF DRESSER',           lvl: 'ff' },
+    { x: 17.3, y: 5.7, z: 10.3, text: '2× FF BATHS (DROP)',   lvl: 'ff' },
+    { x: 10.3, y: 5.7, z: 17.8, text: 'NEW PANTRY (EX-BALC)', lvl: 'ff' },
+    { x: 10.2, y: 5.6, z: 12.2, text: 'EXISTING VILLA (FF)',  lvl: 'ff', muted: true },
+    // Roof / Overview
+    { x: 5.6,  y: 11.1, z: 15.4, text: 'STAIR PENTHOUSE +10.6m', lvl: 'roof', muted: true },
+    { x: 2.7,  y: 5.3,  z: 16.2, text: 'MAID ROOF +4.3m',        lvl: 'roof' }
+  ];
+
+  // =========================================================================
+  // 2. PROCEDURAL 3D GEOMETRY BUILDER (CLEAN MESHES + CAD EDGES)
+  // =========================================================================
+
+  class MeshBuilder {
+    constructor() {
+      this.pos = [];
+      this.norm = [];
+      this.col = [];
+      this.edgePos = [];
+      this.edgeCol = [];
+    }
+
+    pushTri(a, b, c, color) {
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+      const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      nx /= len; ny /= len; nz /= len;
+
+      this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      this.norm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+      this.col.push(
+        color[0], color[1], color[2], color[3],
+        color[0], color[1], color[2], color[3],
+        color[0], color[1], color[2], color[3]
+      );
+    }
+
+    pushQuad(a, b, c, d, color) {
+      this.pushTri(a, b, c, color);
+      this.pushTri(a, c, d, color);
+    }
+
+    pushEdge(a, b, color) {
+      this.edgePos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      this.edgeCol.push(color[0], color[1], color[2], color[3], color[0], color[1], color[2], color[3]);
+    }
+
+    // Add axis-aligned or arbitrary extruded 2D polygon [x, z] from y0 to y1
+    // Convex or simple fan triangulation (we supply convex sub-polys or ear-clipped polys)
+    addPrism(pts, y0, y1, color, edgeColor = null, capTop = true, capBot = true) {
+      const n = pts.length;
+      if (n < 3) return;
+      // Ensure clockwise in (x, z) so side normals point outward
+      let signedArea = 0;
+      for (let i = 0; i < n; i++) {
+        const [x1, z1] = pts[i], [x2, z2] = pts[(i + 1) % n];
+        signedArea += (x1 * z2 - x2 * z1);
+      }
+      const p = signedArea > 0 ? pts : [...pts].reverse();
+
+      // Side walls
+      for (let i = 0; i < n; i++) {
+        const [x1, z1] = p[i];
+        const [x2, z2] = p[(i + 1) % n];
+        const a = [x1, y0, z1], b = [x2, y0, z2], c = [x2, y1, z2], d = [x1, y1, z1];
+        this.pushQuad(a, b, c, d, color);
+        if (edgeColor) {
+          this.pushEdge(a, b, edgeColor);
+          this.pushEdge(d, c, edgeColor);
+          this.pushEdge(a, d, edgeColor);
+        }
+      }
+
+      // Ear-clipping triangulation for arbitrary simple polygons (handles L-shapes & Existing Villa!)
+      if (capTop || capBot) {
+        const tris = triangulate2D(p);
+        for (const [i0, i1, i2] of tris) {
+          const v0 = p[i0], v1 = p[i1], v2 = p[i2];
+          if (capTop) this.pushTri([v0[0], y1, v0[1]], [v2[0], y1, v2[1]], [v1[0], y1, v1[1]], color);
+          if (capBot) this.pushTri([v0[0], y0, v0[1]], [v1[0], y0, v1[1]], [v2[0], y0, v2[1]], color);
+        }
+      }
+    }
+
+    // Add a wall segment from [x1,z1] to [x2,z2] of thickness `t`, height `y0`..`y1`
+    addWall(a2, b2, t, y0, y1, color, edgeColor = null) {
+      const dx = b2[0] - a2[0], dz = b2[1] - a2[1];
+      const len = Math.hypot(dx, dz);
+      if (len < 1e-4) return;
+      const nx = -dz / len * (t * 0.5);
+      const nz =  dx / len * (t * 0.5);
+      const poly = [
+        [a2[0] - nx, a2[1] - nz],
+        [b2[0] - nx, b2[1] - nz],
+        [b2[0] + nx, b2[1] + nz],
+        [a2[0] + nx, a2[1] + nz]
+      ];
+      this.addPrism(poly, y0, y1, color, edgeColor, true, true);
+    }
+
+    // Add a wall segment with an opening (window or door/breakthrough) between u0..u1 (0..1) and oy0..oy1
+    addWallWithOpening(a2, b2, t, y0, y1, u0, u1, oy0, oy1, color, edgeColor = null) {
+      const lerp = (u) => [a2[0] + (b2[0] - a2[0]) * u, a2[1] + (b2[1] - a2[1]) * u];
+      const p0 = lerp(u0), p1 = lerp(u1);
+      if (u0 > 0.01) this.addWall(a2, p0, t, y0, y1, color, edgeColor);
+      if (u1 < 0.99) this.addWall(p1, b2, t, y0, y1, color, edgeColor);
+      if (oy0 > y0 + 0.02) this.addWall(p0, p1, t, y0, oy0, color, edgeColor);
+      if (oy1 < y1 - 0.02) this.addWall(p0, p1, t, oy1, y1, color, edgeColor);
+    }
+
+    // Add a rectangular column centered at [x, z]
+    addBox(cx, cz, sx, sz, y0, y1, color, edgeColor = null) {
+      const hx = sx * 0.5, hz = sz * 0.5;
+      this.addPrism([
+        [cx - hx, cz - hz], [cx + hx, cz - hz],
+        [cx + hx, cz + hz], [cx - hx, cz + hz]
+      ], y0, y1, color, edgeColor, true, true);
+    }
+  }
+
+  // Robust 2D Ear-Clipping Triangulator for clockwise simple polygons
+  function triangulate2D(poly) {
+    const idx = poly.map((_, i) => i);
+    const tris = [];
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const inTri = (p, a, b, c) => {
+      const c1 = cross(a, b, p), c2 = cross(b, c, p), c3 = cross(c, a, p);
+      return (c1 >= -1e-6 && c2 >= -1e-6 && c3 >= -1e-6) || (c1 <= 1e-6 && c2 <= 1e-6 && c3 <= 1e-6);
+    };
+    let guard = 0;
+    while (idx.length > 3 && guard < 500) {
+      guard++;
+      let clipped = false;
+      for (let i = 0; i < idx.length; i++) {
+        const i0 = idx[(i - 1 + idx.length) % idx.length];
+        const i1 = idx[i];
+        const i2 = idx[(i + 1) % idx.length];
+        const a = poly[i0], b = poly[i1], c = poly[i2];
+        if (cross(a, b, c) > 1e-6) {
+          let empty = true;
+          for (let j = 0; j < idx.length; j++) {
+            const k = idx[j];
+            if (k === i0 || k === i1 || k === i2) continue;
+            if (inTri(poly[k], a, b, c)) { empty = false; break; }
+          }
+          if (empty) {
+            tris.push([i0, i1, i2]);
+            idx.splice(i, 1);
+            clipped = true;
+            break;
+          }
+        }
+      }
+      if (!clipped) break;
+    }
+    if (idx.length === 3) tris.push([idx[0], idx[1], idx[2]]);
+    return tris;
+  }
+
+  // =========================================================================
+  // 3. WEBGL RENDERING ENGINE
+  // =========================================================================
+
+  const glCanvas = document.getElementById('gl-canvas');
+  const hudCanvas = document.getElementById('hud-canvas');
+  const pinLayer = document.getElementById('pin-layer');
+  const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: false });
+  const hud = hudCanvas.getContext('2d');
+
+  if (!gl) {
+    document.getElementById('viewport').innerHTML =
+      '<div class="p-6 text-sm text-[var(--error)]">WebGL is unavailable in this browser context. Please enable hardware acceleration to view the 3D plan.</div>';
+    return;
+  }
+
+  const VS_MESH = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec4 aCol;
+    uniform mat4 uMVP;
+    uniform vec3 uOffset;
+    varying vec3 vNorm;
+    varying vec4 vCol;
+    void main() {
+      vNorm = aNorm;
+      vCol = aCol;
+      gl_Position = uMVP * vec4(aPos + uOffset, 1.0);
+    }
+  `;
+  const FS_MESH = `
+    precision mediump float;
+    varying vec3 vNorm;
+    varying vec4 vCol;
+    uniform vec3 uSunDir;
+    uniform float uAlphaMult;
+    uniform vec3 uGlowTint;
+    uniform float uGlowAmt;
+    void main() {
+      vec3 N = normalize(gl_FrontFacing ? vNorm : -vNorm);
+      float ndl = max(dot(N, uSunDir), 0.0);
+      float sky = 0.5 + 0.5 * N.y;
+      float fill = max(dot(N, normalize(vec3(-0.6, 0.35, -0.7))), 0.0);
+      float light = 0.44 + 0.44 * ndl + 0.16 * sky + 0.14 * fill;
+      vec3 base = vCol.rgb * light;
+      vec3 finalRgb = mix(base, uGlowTint, uGlowAmt);
+      gl_FragColor = vec4(finalRgb, vCol.a * uAlphaMult);
+    }
+  `;
+
+  const VS_LINE = `
+    attribute vec3 aPos;
+    attribute vec4 aCol;
+    uniform mat4 uMVP;
+    uniform vec3 uOffset;
+    varying vec4 vCol;
+    void main() {
+      vCol = aCol;
+      gl_Position = uMVP * vec4(aPos + uOffset, 1.0);
+    }
+  `;
+  const FS_LINE = `
+    precision mediump float;
+    varying vec4 vCol;
+    uniform float uAlphaMult;
+    void main() {
+      gl_FragColor = vec4(vCol.rgb, vCol.a * uAlphaMult);
+    }
+  `;
+
+  function compileProgram(vsSrc, fsSrc) {
+    const mk = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, mk(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    return prog;
+  }
+
+  const progMesh = compileProgram(VS_MESH, FS_MESH);
+  const locMesh = {
+    aPos: gl.getAttribLocation(progMesh, 'aPos'),
+    aNorm: gl.getAttribLocation(progMesh, 'aNorm'),
+    aCol: gl.getAttribLocation(progMesh, 'aCol'),
+    uMVP: gl.getUniformLocation(progMesh, 'uMVP'),
+    uOffset: gl.getUniformLocation(progMesh, 'uOffset'),
+    uSunDir: gl.getUniformLocation(progMesh, 'uSunDir'),
+    uAlphaMult: gl.getUniformLocation(progMesh, 'uAlphaMult'),
+    uGlowTint: gl.getUniformLocation(progMesh, 'uGlowTint'),
+    uGlowAmt: gl.getUniformLocation(progMesh, 'uGlowAmt')
+  };
+
+  const progLine = compileProgram(VS_LINE, FS_LINE);
+  const locLine = {
+    aPos: gl.getAttribLocation(progLine, 'aPos'),
+    aCol: gl.getAttribLocation(progLine, 'aCol'),
+    uMVP: gl.getUniformLocation(progLine, 'uMVP'),
+    uOffset: gl.getUniformLocation(progLine, 'uOffset'),
+    uAlphaMult: gl.getUniformLocation(progLine, 'uAlphaMult')
+  };
+
+  function uploadBuilder(mb) {
+    const mkBuf = (arr) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return b;
+    };
+    return {
+      vCount: mb.pos.length / 3,
+      posBuf: mb.pos.length ? mkBuf(mb.pos) : null,
+      normBuf: mb.norm.length ? mkBuf(mb.norm) : null,
+      colBuf: mb.col.length ? mkBuf(mb.col) : null,
+      eCount: mb.edgePos.length / 3,
+      ePosBuf: mb.edgePos.length ? mkBuf(mb.edgePos) : null,
+      eColBuf: mb.edgeCol.length ? mkBuf(mb.edgeCol) : null
+    };
+  }
+
+  // =========================================================================
+  // 4. BUILD ALL 3D ARCHITECTURAL, STRUCTURAL & CONTACT LAYER MESHES
+  // =========================================================================
+
+  const EDGE_DARK   = [0.15, 0.20, 0.28, 0.55];
+  const EDGE_EXT    = [0.05, 0.32, 0.34, 0.65];
+  const EDGE_STRUCT = [0.08, 0.22, 0.36, 0.72];
+  const EDGE_OLD    = [0.35, 0.42, 0.52, 0.68];
+
+  const COL_EXT_WALL  = [0.12, 0.68, 0.63, 1.0];   // Crisp teal-jade extension exterior
+  const COL_EXT_INT   = [0.76, 0.90, 0.87, 1.0];   // Light mint-cream interior partitions
+  const COL_EXT_SLAB  = [0.68, 0.84, 0.82, 1.0];   // HCS 150 floor slab
+  const COL_DROP_SLAB = [0.18, 0.62, 0.86, 1.0];   // Cast-in-situ dropped bathroom slabs (cyan-blue)
+  const COL_STRUCT_RC = [0.22, 0.42, 0.64, 1.0];   // RC Columns, B1 Beams, GB1
+  const COL_FOOTING   = [0.36, 0.48, 0.58, 1.0];   // Strip footings SF1/SF2
+  const COL_FOOT_OLD  = [0.46, 0.50, 0.56, 0.55];  // Existing villa plinth/footing zone
+  const COL_OLD_SOLID = [0.62, 0.66, 0.72, 1.0];   // Existing villa solid
+  const COL_OLD_GHOST = [0.58, 0.65, 0.75, 0.24];  // Existing villa X-ray ghost
+  const COL_GARAGE    = [0.58, 0.62, 0.68, 0.55];  // Existing detached garage
+  const COL_GLASS     = [0.42, 0.76, 0.92, 0.65];  // Glazing / staircase curtain wall
+  const COL_PANTRY    = [0.20, 0.74, 0.64, 1.0];   // FF South Balcony -> Pantry enclosure
+
+  // --- Layer: Site & Context ---
+  const mbSite = new MeshBuilder();
+  mbSite.addPrism(POLY_PLOT, -0.08, 0.00, [0.46, 0.52, 0.56, 0.22], [0.45, 0.52, 0.60, 0.55]);
+  // West landscaped garden strip between SW Maid Room and NW Majlis
+  mbSite.addPrism([
+    [westX(4.725) + 0.15, 4.95], [4.45, 4.95], [4.15, 13.30], [westX(13.30) + 0.15, 13.30]
+  ], 0.01, 0.12, [0.34, 0.64, 0.44, 0.55], [0.24, 0.50, 0.34, 0.45]);
+  // Front entry walkway (Grid 6-7)
+  mbSite.addPrism([
+    [8.2, 18.75], [12.8, 18.75], [12.8, 27.0], [8.2, 27.0]
+  ], 0.01, 0.10, [0.62, 0.64, 0.68, 0.35], [0.5, 0.53, 0.58, 0.35]);
+  // Detached Existing Garage (SE corner)
+  mbSite.addPrism(POLY_GARAGE, 0.00, 3.30, COL_GARAGE, EDGE_OLD);
+  const meshSite = uploadBuilder(mbSite);
+
+  // --- Layer: Substructure (-1.50m to +0.95m) ---
+  const mbSub = new MeshBuilder();
+  // Strip footings SF1 & SF2
+  for (const f of FOOTINGS) {
+    const col = f.contact ? [0.85, 0.52, 0.12, 1.0] : COL_FOOTING;
+    const edg = f.contact ? [0.65, 0.32, 0.04, 0.9] : EDGE_STRUCT;
+    mbSub.addWall(f.a, f.b, f.w, ELEV.FOOT_BOT, ELEV.FOOT_TOP, col, edg);
+    // Ground Beams GB1 (200x400) directly above footings
+    mbSub.addWall(f.a, f.b, 0.22, ELEV.GB_BOT, ELEV.GB_TOP, COL_STRUCT_RC, EDGE_STRUCT);
+  }
+  // Column Necks (footing top to GF slab)
+  for (const c of COLUMNS) {
+    const sx = c.type === 'C3' ? 0.24 : 0.22;
+    const sz = c.type === 'C3' ? 0.60 : 0.40;
+    mbSub.addBox(c.x, c.z, sx, sz, ELEV.FOOT_TOP, ELEV.GF, COL_STRUCT_RC, EDGE_STRUCT);
+  }
+  // 100mm GF Slab on Grade (+0.85 to +0.95)
+  mbSub.addPrism(POLY_NW_EXT,   ELEV.GB_TOP, ELEV.GF, COL_EXT_SLAB, EDGE_EXT);
+  mbSub.addPrism(POLY_NE_NORTH, ELEV.GB_TOP, ELEV.GF, COL_EXT_SLAB, EDGE_EXT);
+  mbSub.addPrism(POLY_EAST_TOP, ELEV.GB_TOP, ELEV.GF, COL_EXT_SLAB, EDGE_EXT);
+  mbSub.addPrism(POLY_EAST_BOT, ELEV.GB_TOP, ELEV.GF, COL_EXT_SLAB, EDGE_EXT);
+  mbSub.addPrism(POLY_SW_MAID,  ELEV.GB_TOP, ELEV.GF, COL_EXT_SLAB, EDGE_EXT);
+  const meshSub = uploadBuilder(mbSub);
+
+  // Existing Villa Substructure Block (translucent reference below GF)
+  const mbSubOld = new MeshBuilder();
+  mbSubOld.addPrism(POLY_EXISTING, ELEV.FOOT_BOT + 0.15, ELEV.GF, COL_FOOT_OLD, EDGE_OLD);
+  const meshSubOld = uploadBuilder(mbSubOld);
+
+  // --- Layer: Ground Floor Extension (+0.95m to +4.10m) ---
+  const mbGF = new MeshBuilder();
+  const GF_TOP = ELEV.FF_SLAB;
+  // NW Wing (Majlis + Bath) outer walls
+  mbGF.addWall([3.175, 0.000], [9.600, northZ(9.600)], 0.22, ELEV.GF, GF_TOP, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWallWithOpening([3.175, 0.000], [westX(4.725), 4.725], 0.22, ELEV.GF, GF_TOP, 0.22, 0.68, ELEV.GF + 0.90, GF_TOP - 0.55, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWall([westX(4.725), 4.725], [4.70, 4.725], 0.22, ELEV.GF, GF_TOP, COL_EXT_WALL, EDGE_EXT);
+  // Internal partition between Majlis and GF Bath (Grid C)
+  mbGF.addWallWithOpening([7.80, northZ(7.80)], [7.80, 4.725], 0.16, ELEV.GF, GF_TOP, 0.62, 0.90, ELEV.GF, ELEV.GF + 2.15, COL_EXT_INT, EDGE_EXT);
+  // Lightwell West & East shaft walls (EWA insulated 200mm)
+  mbGF.addWallWithOpening([9.60, northZ(9.60)], [9.60, 4.725], 0.20, ELEV.GF, GF_TOP, 0.35, 0.65, ELEV.GF + 1.50, GF_TOP - 0.55, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWall([9.60, northZ(9.60)], [11.825, northZ(11.825)], 0.20, ELEV.GF, ELEV.GF + 2.20, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWallWithOpening([11.825, northZ(11.825)], [11.825, 5.925], 0.20, ELEV.GF, GF_TOP, 0.20, 0.48, ELEV.GF + 1.10, GF_TOP - 0.55, COL_EXT_WALL, EDGE_EXT);
+  // NE + East Wing (Dirty Kitchen + Store + Laundry) outer walls
+  mbGF.addWallWithOpening([11.825, northZ(11.825)], [19.65, northZ(19.65)], 0.22, ELEV.GF, GF_TOP, 0.25, 0.52, ELEV.GF + 1.15, GF_TOP - 0.55, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWall([19.65, northZ(19.65)], [17.75, 12.40], 0.22, ELEV.GF, GF_TOP, COL_EXT_WALL, EDGE_EXT);
+  // South wall of Laundry with external service door
+  mbGF.addWallWithOpening([16.20, 12.40], [17.75, 12.40], 0.22, ELEV.GF, GF_TOP, 0.22, 0.78, ELEV.GF, ELEV.GF + 2.15, COL_EXT_WALL, EDGE_EXT);
+  // Internal partitions Dirty Kitchen / Store / Laundry
+  mbGF.addWallWithOpening([16.45, northZ(16.45)], [16.45, 5.925], 0.16, ELEV.GF, GF_TOP, 0.28, 0.68, ELEV.GF, ELEV.GF + 2.15, COL_EXT_INT, EDGE_EXT);
+  mbGF.addWallWithOpening([16.45, 8.60], [18.75, 8.60], 0.16, ELEV.GF, GF_TOP, 0.20, 0.62, ELEV.GF, ELEV.GF + 2.15, COL_EXT_INT, EDGE_EXT);
+  // SW Maid Room + Bath (GF Only)
+  mbGF.addWallWithOpening([westX(13.55), 13.55], [4.30, 13.55], 0.22, ELEV.GF, GF_TOP, 0.45, 0.80, ELEV.GF, ELEV.GF + 2.15, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWall([westX(13.55), 13.55], [westX(18.675), 18.675], 0.22, ELEV.GF, GF_TOP, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWallWithOpening([westX(18.675), 18.675], [4.30, 18.675], 0.22, ELEV.GF, GF_TOP, 0.26, 0.68, ELEV.GF + 0.95, GF_TOP - 0.55, COL_EXT_WALL, EDGE_EXT);
+  // Internal partition between Maid Bath & Maid Room
+  mbGF.addWallWithOpening([westX(15.40), 15.40], [4.30, 15.40], 0.15, ELEV.GF, GF_TOP, 0.52, 0.84, ELEV.GF, ELEV.GF + 2.10, COL_EXT_INT, EDGE_EXT);
+  // SW Maid Room Roof Slab (+4.10 to +4.30) + Parapet (+4.30 to +5.15) attached to GF wing!
+  mbGF.addPrism(POLY_SW_MAID, ELEV.FF_SLAB, ELEV.FF, COL_EXT_SLAB, EDGE_EXT);
+  mbGF.addWall([westX(13.55), 13.55], [4.30, 13.55], 0.20, ELEV.FF, ELEV.MAID_PAR, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWall([westX(13.55), 13.55], [westX(18.675), 18.675], 0.20, ELEV.FF, ELEV.MAID_PAR, COL_EXT_WALL, EDGE_EXT);
+  mbGF.addWall([westX(18.675), 18.675], [4.30, 18.675], 0.20, ELEV.FF, ELEV.MAID_PAR, COL_EXT_WALL, EDGE_EXT);
+  const meshGF = uploadBuilder(mbGF);
+
+  // --- Layer: GF Structural Columns & First Floor B1 Beams ---
+  const mbStructGF = new MeshBuilder();
+  for (const c of COLUMNS) {
+    const sx = c.type === 'C3' ? 0.24 : 0.22;
+    const sz = c.type === 'C3' ? 0.60 : 0.40;
+    const col = c.contact ? [0.16, 0.48, 0.88, 1.0] : COL_STRUCT_RC;
+    mbStructGF.addBox(c.x, c.z, sx, sz, ELEV.GF, ELEV.FF_SLAB, col, EDGE_STRUCT);
+  }
+  // B1 Beams (200x500) at First Floor level (+3.80 to +4.30)
+  for (const f of FOOTINGS) {
+    const col = f.contact ? [0.16, 0.48, 0.88, 1.0] : COL_STRUCT_RC;
+    mbStructGF.addWall(f.a, f.b, 0.22, ELEV.FF - 0.50, ELEV.FF, col, EDGE_STRUCT);
+  }
+  const meshStructGF = uploadBuilder(mbStructGF);
+
+  // --- Layer: First Floor Extension (+4.10m to +7.50m) ---
+  const mbFF = new MeshBuilder();
+  const FF_TOP = ELEV.ROOF_SL;
+  // HCS 150 Floor Slabs (+4.10 to +4.30)
+  mbFF.addPrism(POLY_NW_MAIN,  ELEV.FF_SLAB, ELEV.FF, COL_EXT_SLAB, EDGE_EXT);
+  mbFF.addPrism(POLY_NE_NORTH, ELEV.FF_SLAB, ELEV.FF, COL_EXT_SLAB, EDGE_EXT);
+  // East Dresser HCS slab (North of East Bath 1)
+  mbFF.addPrism([
+    [16.45, northZ(16.45)], [19.65, northZ(19.65)], [19.00, 7.60], [16.45, 7.60]
+  ], ELEV.FF_SLAB, ELEV.FF, COL_EXT_SLAB, EDGE_EXT);
+  // Cast-in-Situ DROPPED RC Bathroom Slabs (300mm drop step per S-104/S-106!)
+  mbFF.addPrism(POLY_NW_BATH,    ELEV.FF_SLAB - 0.30, ELEV.FF - 0.12, COL_DROP_SLAB, EDGE_STRUCT);
+  mbFF.addPrism(POLY_EAST_BATH1, ELEV.FF_SLAB - 0.30, ELEV.FF - 0.12, COL_DROP_SLAB, EDGE_STRUCT);
+  mbFF.addPrism(POLY_EAST_BATH2, ELEV.FF_SLAB - 0.30, ELEV.FF - 0.12, COL_DROP_SLAB, EDGE_STRUCT);
+
+  // FF NW Wing (Dresser + Bath) walls
+  mbFF.addWall([3.175, 0.000], [9.600, northZ(9.600)], 0.22, ELEV.FF, FF_TOP, COL_EXT_WALL, EDGE_EXT);
+  mbFF.addWallWithOpening([3.175, 0.000], [westX(4.725), 4.725], 0.22, ELEV.FF, FF_TOP, 0.28, 0.65, ELEV.FF + 1.00, FF_TOP - 0.55, COL_EXT_WALL, EDGE_EXT);
+  mbFF.addWall([westX(4.725), 4.725], [4.70, 4.725], 0.22, ELEV.FF, FF_TOP, COL_EXT_WALL, EDGE_EXT);
+  // Partition Dresser / FF Bath (Grid C)
+  mbFF.addWallWithOpening([7.80, northZ(7.80)], [7.80, 4.725], 0.16, ELEV.FF, FF_TOP, 0.58, 0.88, ELEV.FF, ELEV.FF + 2.15, COL_EXT_INT, EDGE_EXT);
+  // Lightwell Shaft Walls (FF) — open to sky!
+  mbFF.addWallWithOpening([9.60, northZ(9.60)], [9.60, 4.725], 0.20, ELEV.FF, FF_TOP, 0.30, 0.65, ELEV.FF + 1.40, FF_TOP - 0.60, COL_EXT_WALL, EDGE_EXT);
+  mbFF.addWallWithOpening([11.825, northZ(11.825)], [11.825, 5.925], 0.20, ELEV.FF, FF_TOP, 0.20, 0.50, ELEV.FF + 1.10, FF_TOP - 0.60, COL_EXT_WALL, EDGE_EXT);
+  // FF NE + East Wing (Expanded Bedroom + Dresser + 2 En-suite Baths)
+  mbFF.addWallWithOpening([11.825, northZ(11.825)], [19.65, northZ(19.65)], 0.22, ELEV.FF, FF_TOP, 0.22, 0.50, ELEV.FF + 1.00, FF_TOP - 0.55, COL_EXT_WALL, EDGE_EXT);
+  mbFF.addWall([19.65, northZ(19.65)], [17.75, 12.40], 0.22, ELEV.FF, FF_TOP, COL_EXT_WALL, EDGE_EXT);
+  mbFF.addWallWithOpening([16.20, 12.40], [17.75, 12.40], 0.22, ELEV.FF, FF_TOP, 0.25, 0.72, ELEV.FF + 1.45, FF_TOP - 0.65, COL_EXT_WALL, EDGE_EXT);
+  // Internal FF partitions (East Dresser / Bath 1 / Bath 2)
+  mbFF.addWallWithOpening([16.45, northZ(16.45)], [16.45, 5.925], 0.16, ELEV.FF, FF_TOP, 0.30, 0.72, ELEV.FF, ELEV.FF + 2.15, COL_EXT_INT, EDGE_EXT);
+  mbFF.addWallWithOpening([16.45, 7.60], [19.00, 7.60], 0.16, ELEV.FF, FF_TOP, 0.18, 0.58, ELEV.FF, ELEV.FF + 2.15, COL_EXT_INT, EDGE_EXT);
+  mbFF.addWall([16.20, 9.825], [18.42, 9.825], 0.16, ELEV.FF, FF_TOP, COL_EXT_INT, EDGE_EXT);
+
+  // South FF Balcony-to-Pantry Conversion (Grid 6, FF)
+  mbFF.addWallWithOpening([7.40, 18.675], [13.20, 18.675], 0.22, ELEV.FF, FF_TOP, 0.22, 0.78, ELEV.FF + 1.05, FF_TOP - 0.55, COL_PANTRY, EDGE_EXT);
+  mbFF.addWall([7.40, 17.00], [7.40, 18.675], 0.18, ELEV.FF, FF_TOP, COL_PANTRY, EDGE_EXT);
+  mbFF.addWall([13.20, 17.00], [13.20, 18.675], 0.18, ELEV.FF, FF_TOP, COL_PANTRY, EDGE_EXT);
+  const meshFF = uploadBuilder(mbFF);
+
+  // --- Layer: FF Structural Columns & Roof B1 Beams ---
+  const mbStructFF = new MeshBuilder();
+  for (const c of COLUMNS) {
+    if (c.floors < 2) continue;
+    const sx = c.type === 'C3' ? 0.24 : 0.22;
+    const sz = c.type === 'C3' ? 0.60 : 0.40;
+    const col = c.contact ? [0.16, 0.48, 0.88, 1.0] : COL_STRUCT_RC;
+    mbStructFF.addBox(c.x, c.z, sx, sz, ELEV.FF, ELEV.ROOF_SL, col, EDGE_STRUCT);
+  }
+  for (const f of FOOTINGS) {
+    // Skip SW Maid Room footings at Roof level (1-storey only!)
+    if (f.a[1] > 13.0 && f.b[1] > 13.0) continue;
+    const col = f.contact ? [0.16, 0.48, 0.88, 1.0] : COL_STRUCT_RC;
+    mbStructFF.addWall(f.a, f.b, 0.22, ELEV.ROOF - 0.50, ELEV.ROOF, col, EDGE_STRUCT);
+  }
+  const meshStructFF = uploadBuilder(mbStructFF);
+
+  // --- Layer: Roof HCS 150 Slabs & 1.0m Parapets (+7.50m to +8.70m) ---
+  const mbRoof = new MeshBuilder();
+  mbRoof.addPrism(POLY_NW_EXT,   ELEV.ROOF_SL, ELEV.ROOF, COL_EXT_SLAB, EDGE_EXT);
+  mbRoof.addPrism(POLY_NE_NORTH, ELEV.ROOF_SL, ELEV.ROOF, COL_EXT_SLAB, EDGE_EXT);
+  mbRoof.addPrism(POLY_EAST_TOP, ELEV.ROOF_SL, ELEV.ROOF, COL_EXT_SLAB, EDGE_EXT);
+  mbRoof.addPrism(POLY_EAST_BOT, ELEV.ROOF_SL, ELEV.ROOF, COL_EXT_SLAB, EDGE_EXT);
+  // Roof Parapets (1.0m high: +7.70 to +8.70) around outer edges & lightwell shaft
+  const parapetLines = [
+    [[3.175, 0.000], [9.600, northZ(9.600)]],
+    [[3.175, 0.000], [westX(4.725), 4.725]],
+    [[westX(4.725), 4.725], [4.70, 4.725]],
+    [[9.60, northZ(9.60)], [9.60, 4.725]],
+    [[11.825, northZ(11.825)], [11.825, 5.925]],
+    [[11.825, northZ(11.825)], [19.65, northZ(19.65)]],
+    [[19.65, northZ(19.65)], [17.75, 12.40]],
+    [[17.75, 12.40], [16.20, 12.40]]
+  ];
+  for (const [a, b] of parapetLines) {
+    mbRoof.addWall(a, b, 0.22, ELEV.ROOF, ELEV.PARAPET, COL_EXT_WALL, EDGE_EXT);
+  }
+  const meshRoof = uploadBuilder(mbRoof);
+
+  // --- Layer: Existing Old Villa (GF, FF, Roof+Penthouse — both Solid & Ghost X-Ray!) ---
+  function buildExistingFloors(alpha) {
+    const col = alpha < 0.9 ? COL_OLD_GHOST : COL_OLD_SOLID;
+    const edg = EDGE_OLD;
+    const gf = new MeshBuilder();
+    gf.addPrism(POLY_EXISTING, ELEV.GF, ELEV.FF, col, edg);
+    const ff = new MeshBuilder();
+    ff.addPrism(POLY_EXISTING, ELEV.FF, ELEV.ROOF, col, edg);
+    const rf = new MeshBuilder();
+    // Parapet ring + staircase penthouse
+    rf.addPrism(POLY_EXISTING, ELEV.ROOF, ELEV.PARAPET, col, edg);
+    rf.addPrism(POLY_STAIR_PENTHOUSE, ELEV.PARAPET, ELEV.UPPER, alpha < 0.9 ? [0.45, 0.65, 0.80, 0.30] : [0.55, 0.64, 0.74, 1.0], edg);
+    // Glazed curtain wall hint on front/west staircase
+    rf.addWall([4.30, 18.675], [7.00, 18.675], 0.08, ELEV.GF + 0.5, ELEV.UPPER - 0.5, COL_GLASS, null);
+    return { gf: uploadBuilder(gf), ff: uploadBuilder(ff), rf: uploadBuilder(rf) };
+  }
+  const meshOldSolid = buildExistingFloors(1.0);
+  const meshOldGhost = buildExistingFloors(0.24);
+
+  // --- Layer: 8 DEDICATED 3D POINTS OF CONTACT GEOMETRIES ---
+  // Each contact gets its own mesh (opaque framing/dowels + glowing highlight seam) and level tag!
+  function buildContactMeshes() {
+    const map = {};
+
+    // Helper: add vertical dowel tick marks along a seam line [a..b] at y0..y1
+    const addDowels = (mb, a, b, y0, y1, color) => {
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const len = Math.hypot(dx, dz) || 1;
+      const nx = -dz / len, nz = dx / len;
+      const steps = Math.max(2, Math.floor(len / 0.85));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const px = a[0] + dx * t, pz = a[1] + dz * t;
+        for (let y = y0 + 0.45; y < y1 - 0.25; y += 0.65) {
+          mb.addWall([px - nx * 0.24, pz - nz * 0.24], [px + nx * 0.24, pz + nz * 0.24], 0.07, y - 0.035, y + 0.035, color, null);
+        }
+      }
+    };
+
+    // Helper: add a bold breakthrough portal frame (lintel + jambs + translucent opening pane)
+    const addPortal = (mbSolid, mbGlow, a, b, y0, y1, color) => {
+      const darkCol = [color[0] * 0.85, color[1] * 0.85, color[2] * 0.85, 1.0];
+      const glowCol = [color[0], color[1], color[2], 0.48];
+      const edgeC   = [1.0, 1.0, 1.0, 0.85];
+      // Top RC lintel beam
+      mbSolid.addWall(a, b, 0.34, y1 - 0.32, y1, darkCol, edgeC);
+      // Bottom threshold bar
+      mbSolid.addWall(a, b, 0.30, y0, y0 + 0.14, darkCol, edgeC);
+      // Left & Right Jambs
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const len = Math.hypot(dx, dz) || 1;
+      const ux = dx / len * 0.24, uz = dz / len * 0.24;
+      mbSolid.addWall(a, [a[0] + ux, a[1] + uz], 0.34, y0, y1, darkCol, edgeC);
+      mbSolid.addWall([b[0] - ux, b[1] - uz], b, 0.34, y0, y1, darkCol, edgeC);
+      // Translucent breakthrough plane
+      mbGlow.addWall(a, b, 0.18, y0 + 0.14, y1 - 0.32, glowCol, edgeC);
+    };
+
+    // C1: Substructure Strip Footings against Old Villa
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.96, 0.62, 0.04, 1.0];
+      const glow = [0.98, 0.66, 0.10, 0.45];
+      const edges = [1.0, 0.9, 0.6, 0.9];
+      const seams = [
+        [[4.70, 4.725], [11.825, 4.725]],
+        [[11.825, 4.725], [11.825, 5.925]],
+        [[11.825, 5.925], [16.45, 5.925]],
+        [[16.45, 5.925], [16.45, 9.825]],
+        [[16.20, 9.825], [16.20, 12.40]],
+        [[4.30, 13.55], [4.30, 18.675]]
+      ];
+      for (const [a, b] of seams) {
+        ms.addWall(a, b, 0.72, ELEV.FOOT_BOT - 0.02, ELEV.FOOT_TOP + 0.04, col, edges);
+        mg.addWall(a, b, 0.26, ELEV.FOOT_TOP, ELEV.GF + 0.05, glow, edges);
+      }
+      map.C1 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'sub' };
+    }
+
+    // C2: GF North-West Majlis & Bath Breakthrough (Grid B–C' along Grid 3)
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.94, 0.27, 0.27, 1.0];
+      addPortal(ms, mg, [5.15, 4.725], [7.55, 4.725], ELEV.GF, ELEV.GF + 2.65, col);
+      addPortal(ms, mg, [8.15, 4.725], [9.25, 4.725], ELEV.GF, ELEV.GF + 2.25, col);
+      addDowels(ms, [4.70, 4.725], [9.60, 4.725], ELEV.GF, ELEV.FF_SLAB, [0.23, 0.51, 0.96, 1.0]);
+      map.C2 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'gf' };
+    }
+
+    // C3: GF North-East Dirty Kitchen Breakthrough (Grid D–F along Grid 4)
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.94, 0.27, 0.27, 1.0];
+      addPortal(ms, mg, [12.35, 5.925], [15.55, 5.925], ELEV.GF, ELEV.GF + 2.55, col);
+      addDowels(ms, [11.825, 5.925], [16.45, 5.925], ELEV.GF, ELEV.FF_SLAB, [0.23, 0.51, 0.96, 1.0]);
+      map.C3 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'gf' };
+    }
+
+    // C4: GF East Wall Utility Abutment (Store & Laundry along Grid F)
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.23, 0.51, 0.96, 1.0];
+      const glow = [0.23, 0.51, 0.96, 0.42];
+      const edg = [0.85, 0.93, 1.0, 0.9];
+      // Door opening into Store/Laundry + continuous abutment tie-in
+      addPortal(ms, mg, [16.45, 6.75], [16.45, 8.10], ELEV.GF, ELEV.GF + 2.25, col);
+      mg.addWall([16.45, 5.925], [16.45, 9.825], 0.28, ELEV.GF, ELEV.FF_SLAB, glow, edg);
+      mg.addWall([16.20, 9.825], [16.20, 12.40], 0.28, ELEV.GF, ELEV.FF_SLAB, glow, edg);
+      addDowels(ms, [16.45, 5.925], [16.45, 9.825], ELEV.GF, ELEV.FF_SLAB, col);
+      addDowels(ms, [16.20, 9.825], [16.20, 12.40], ELEV.GF, ELEV.FF_SLAB, col);
+      map.C4 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'gf' };
+    }
+
+    // C5: SW Maid Room Abutment & Lower Roof Flashing (+4.30m along West Wall)
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.66, 0.33, 0.97, 1.0];
+      const glow = [0.66, 0.33, 0.97, 0.48];
+      const edg = [0.95, 0.85, 1.0, 0.95];
+      // Vertical abutment glow + dowels
+      mg.addWall([4.30, 13.55], [4.30, 18.675], 0.28, ELEV.GF, ELEV.FF, glow, edg);
+      addDowels(ms, [4.30, 13.55], [4.30, 18.675], ELEV.GF, ELEV.FF, [0.23, 0.51, 0.96, 1.0]);
+      // Critical Horizontal Roof Flashing Counter-Chase Band at +4.25 to +4.75!
+      ms.addWall([4.26, 13.50], [4.26, 18.72], 0.38, ELEV.FF - 0.08, ELEV.FF + 0.42, col, edg);
+      map.C5 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'gf' };
+    }
+
+    // C6: FF NW Master Dresser/Bath Breakthrough & Lightwell Shaft Junction
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.94, 0.27, 0.27, 1.0];
+      addPortal(ms, mg, [5.40, 4.725], [7.55, 4.725], ELEV.FF, ELEV.FF + 2.40, col);
+      addPortal(ms, mg, [8.10, 4.725], [9.25, 4.725], ELEV.FF, ELEV.FF + 2.20, col);
+      addDowels(ms, [4.70, 4.725], [11.825, 4.725], ELEV.FF, ELEV.ROOF_SL, [0.23, 0.51, 0.96, 1.0]);
+      // Highlight shaft contact edge (C' to D)
+      mg.addWall([9.60, 4.725], [11.825, 4.725], 0.26, ELEV.FF, ELEV.ROOF_SL, [0.94, 0.55, 0.20, 0.42], [1, 1, 1, 0.8]);
+      map.C6 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'ff' };
+    }
+
+    // C7: FF NE Wall Removal (Grid 4) & East En-Suite Breakthroughs (Grid F)
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.94, 0.27, 0.27, 1.0];
+      // Wide full-bay NE wall removal along Grid 4 (D to F)
+      addPortal(ms, mg, [12.10, 5.925], [16.20, 5.925], ELEV.FF, ELEV.ROOF_SL, col);
+      // East wall breakthroughs into Dresser & 2 En-suite Baths
+      addPortal(ms, mg, [16.45, 6.25], [16.45, 7.35], ELEV.FF, ELEV.FF + 2.25, col);
+      addPortal(ms, mg, [16.45, 8.05], [16.45, 9.25], ELEV.FF, ELEV.FF + 2.25, col);
+      addPortal(ms, mg, [16.20, 10.30], [16.20, 11.45], ELEV.FF, ELEV.FF + 2.25, col);
+      addDowels(ms, [16.45, 5.925], [16.45, 9.825], ELEV.FF, ELEV.ROOF_SL, [0.23, 0.51, 0.96, 1.0]);
+      addDowels(ms, [16.20, 9.825], [16.20, 12.40], ELEV.FF, ELEV.ROOF_SL, [0.23, 0.51, 0.96, 1.0]);
+      map.C7 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'ff' };
+    }
+
+    // C8: Main Roof & Parapet Waterproofing Seam (+7.70 to +8.70) + South Balcony Enclosure
+    {
+      const ms = new MeshBuilder(), mg = new MeshBuilder();
+      const col = [0.66, 0.33, 0.97, 1.0];
+      const glow = [0.66, 0.33, 0.97, 0.46];
+      const edg = [0.95, 0.85, 1.0, 0.95];
+      const roofSeams = [
+        [[4.70, 4.725], [11.825, 4.725]],
+        [[11.825, 4.725], [11.825, 5.925]],
+        [[11.825, 5.925], [16.45, 5.925]],
+        [[16.45, 5.925], [16.45, 9.825]],
+        [[16.20, 9.825], [16.20, 12.40]]
+      ];
+      for (const [a, b] of roofSeams) {
+        ms.addWall(a, b, 0.38, ELEV.ROOF - 0.08, ELEV.ROOF + 0.36, col, edg);
+        mg.addWall(a, b, 0.28, ELEV.ROOF + 0.36, ELEV.PARAPET + 0.05, glow, edg);
+      }
+      // South FF Balcony-to-Pantry conversion seam along Grid 6
+      ms.addWall([7.40, 18.675], [13.20, 18.675], 0.30, ELEV.FF - 0.05, ELEV.FF + 0.25, col, edg);
+      ms.addWall([7.40, 18.675], [13.20, 18.675], 0.30, ELEV.ROOF - 0.25, ELEV.ROOF + 0.12, col, edg);
+      map.C8 = { solid: uploadBuilder(ms), glow: uploadBuilder(mg), level: 'roof' };
+    }
+
+    return map;
+  }
+  const contactMeshes = buildContactMeshes();
+
+  // --- Gridlines Mesh on Ground Plane ---
+  const mbGrid = new MeshBuilder();
+  const gridC = [0.46, 0.54, 0.64, 0.34];
+  for (const gx of GRIDS_X) {
+    mbGrid.pushEdge([gx.x, 0.02, -1.6], [gx.x, 0.02, 28.4], gridC);
+  }
+  for (const gz of GRIDS_Z) {
+    mbGrid.pushEdge([-1.8, 0.02, gz.z], [22.2, 0.02, gz.z], gridC);
+  }
+  const meshGrid = uploadBuilder(mbGrid);
+
+  // =========================================================================
+  // 5. MATRIX MATH & CAMERA CONTROLLER
+  // =========================================================================
+
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        o[c * 4 + r] =
+          a[0 * 4 + r] * b[c * 4 + 0] +
+          a[1 * 4 + r] * b[c * 4 + 1] +
+          a[2 * 4 + r] * b[c * 4 + 2] +
+          a[3 * 4 + r] * b[c * 4 + 3];
+      }
+    }
+    return o;
+  }
+
+  function mat4Perspective(fovRad, aspect, near, far) {
+    const f = 1 / Math.tan(fovRad / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0
+    ]);
+  }
+
+  function mat4Ortho(halfW, halfH, near, far) {
+    const nf = 1 / (near - far);
+    return new Float32Array([
+      1 / halfW, 0, 0, 0,
+      0, 1 / halfH, 0, 0,
+      0, 0, 2 * nf, 0,
+      0, 0, (far + near) * nf, 1
+    ]);
+  }
+
+  function mat4LookAt(eye, target, up) {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let rl = 1 / (Math.hypot(zx, zy, zz) || 1);
+    zx *= rl; zy *= rl; zz *= rl;
+    let xx = up[1] * zz - up[2] * zy;
+    let xy = up[2] * zx - up[0] * zz;
+    let xz = up[0] * zy - up[1] * zx;
+    rl = 1 / (Math.hypot(xx, xy, xz) || 1);
+    xx *= rl; xy *= rl; xz *= rl;
+    const yx = zy * xz - zz * xy;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * xy - zy * xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+      -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+      -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+      1
+    ]);
+  }
+
+  function projectPoint(mvp, p, w, h) {
+    const x = p[0], y = p[1], z = p[2];
+    const cx = mvp[0] * x + mvp[4] * y + mvp[8]  * z + mvp[12];
+    const cy = mvp[1] * x + mvp[5] * y + mvp[9]  * z + mvp[13];
+    const cz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
+    const cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+    if (cw <= 0.001) return null;
+    const ndcX = cx / cw, ndcY = cy / cw, ndcZ = cz / cw;
+    if (ndcZ < -1.1 || ndcZ > 1.1) return null;
+    return { x: (ndcX * 0.5 + 0.5) * w, y: (1 - (ndcY * 0.5 + 0.5)) * h, z: ndcZ };
+  }
+
+  const CAM_PRESETS = {
+    overview: { yaw: 0.68,  pitch: 0.48, dist: 30, target: [10.8, 3.2, 8.8] },
+    north:    { yaw: 0.12,  pitch: 0.46, dist: 19, target: [10.4, 3.8, 4.2] },
+    east:     { yaw: 1.24,  pitch: 0.44, dist: 18, target: [16.2, 3.8, 8.2] },
+    sw:       { yaw: -2.28, pitch: 0.38, dist: 16, target: [3.8, 3.2, 16.0] },
+    sub:      { yaw: 0.62,  pitch: 0.58, dist: 25, target: [10.4, 0.0, 8.2] },
+    top:      { yaw: Math.PI, pitch: 1.48, dist: 34, target: [10.5, 2.0, 10.5] }
+  };
+
+  // =========================================================================
+  // 6. APPLICATION STATE & UI WIRING
+  // =========================================================================
+
+  const state = {
+    level: 'all',        // 'all' | 'sub' | 'gf' | 'ff' | 'roof'
+    oldMode: 'ghost',    // 'ghost' | 'solid' | 'hide'
+    showStruct: true,
+    showContacts: true,
+    showLabels: true,
+    isOrtho: false,
+    explode: 0,          // 0..1
+    selectedContact: null,
+    filterCat: 'all',
+    cam: { yaw: 0.68, pitch: 0.48, dist: 30, target: [10.8, 3.2, 8.8] },
+    camGoal: null,
+    activeCamKey: 'overview'
+  };
+
+  function flyTo(preset, camKey = null) {
+    state.camGoal = {
+      yaw: preset.yaw,
+      pitch: preset.pitch,
+      dist: preset.dist,
+      target: [...preset.target]
+    };
+    state.activeCamKey = camKey;
+    updateButtonStyles();
+  }
+
+  function getExplodeOffset(layer) {
+    const e = state.explode;
+    if (e <= 0.001) return 0;
+    if (layer === 'sub')  return -1.4 * e;
+    if (layer === 'gf')   return  0.5 * e;
+    if (layer === 'ff')   return  3.6 * e;
+    if (layer === 'roof') return  6.6 * e;
+    return 0;
+  }
+
+  function isLayerVisible(layer) {
+    const lv = state.level;
+    if (lv === 'all')  return true;
+    if (lv === 'sub')  return layer === 'sub';
+    if (lv === 'gf')   return layer === 'sub' || layer === 'gf';
+    if (lv === 'ff')   return layer === 'sub' || layer === 'gf' || layer === 'ff';
+    if (lv === 'roof') return true;
+    return true;
+  }
+
+  // Create clickable 3D DOM Pins for C1..C8
+  const pinEls = {};
+  for (const c of CONTACTS) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'contact-pin';
+    el.style.background = c.color;
+    el.style.color = '#ffffff';
+    el.innerHTML = `<span class="pin-dot"></span><span>${c.code}</span><span class="hidden sm:inline font-medium opacity-95">${c.short}</span>`;
+    el.title = `${c.code}: ${c.title}`;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectContact(c.id === state.selectedContact ? null : c.id);
+    });
+    pinLayer.appendChild(el);
+    pinEls[c.id] = el;
+  }
+
+  // Render Sidebar Contact List & Selected Detail Card
+  const listEl = document.getElementById('contact-list');
+  const detailEl = document.getElementById('detail-card');
+  const clearSelBtn = document.getElementById('btn-clear-sel');
+
+  function catLabel(cat) {
+    if (cat === 'breakthrough') return 'Wall Breakthrough';
+    if (cat === 'foundation')   return 'Substructure Seam';
+    if (cat === 'flashing')     return 'Roof / Flashing';
+    return 'Vertical Tie-In';
+  }
+
+  function renderContactList() {
+    listEl.innerHTML = '';
+    const items = CONTACTS.filter(c => state.filterCat === 'all' || c.category === state.filterCat || (state.filterCat === 'breakthrough' && c.category === 'tiein'));
+    for (const c of items) {
+      const isActive = state.selectedContact === c.id;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `w-full text-left rounded-xl border p-2.5 transition-all cursor-pointer ${
+        isActive
+          ? 'border-[var(--primary)] bg-[var(--background)] shadow-sm'
+          : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/60'
+      }`;
+      card.innerHTML = `
+        <div class="flex items-start gap-2.5">
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold text-white shrink-0 mt-0.5" style="background:${c.color}">${c.code}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold leading-snug">${c.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${c.grid} · ${c.elev.split(' ')[0]}</div>
+            <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">${catLabel(c.category)}</span>
+              <span class="text-xs text-[var(--muted-foreground)]">Ref: ${c.sheets.split(',')[0]}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', () => selectContact(isActive ? null : c.id));
+      listEl.appendChild(card);
+    }
+
+    if (state.selectedContact) {
+      const c = CONTACTS.find(x => x.id === state.selectedContact);
+      clearSelBtn.classList.remove('hidden');
+      detailEl.classList.remove('hidden');
+      detailEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full font-bold text-white" style="background:${c.color}">${c.code}</span>
+            <span class="font-semibold text-sm">${c.short}</span>
+          </div>
+          <span class="text-[var(--muted-foreground)] font-mono">${c.sheets}</span>
+        </div>
+        <p class="text-[var(--foreground)] leading-relaxed mb-2">${c.summary}</p>
+        <div class="grid grid-cols-1 gap-1 mb-2 text-[var(--muted-foreground)]">
+          <div><strong class="text-[var(--foreground)]">Interface:</strong> ${c.rooms}</div>
+          <div><strong class="text-[var(--foreground)]">Grid / Level:</strong> ${c.grid} (${c.elev})</div>
+        </div>
+        <ul class="space-y-1 mb-2 pl-4 list-disc text-[var(--muted-foreground)]">
+          ${c.specs.map(s => `<li>${s}</li>`).join('')}
+        </ul>
+        <div class="rounded-lg border px-2.5 py-1.5 text-xs font-medium"
+             style="border-color: ${c.color}66; background: ${c.color}16; color: var(--foreground);">
+          ${c.risk}
+        </div>
+      `;
+    } else {
+      clearSelBtn.classList.add('hidden');
+      detailEl.classList.add('hidden');
+    }
+  }
+
+  function selectContact(id) {
+    state.selectedContact = id;
+    if (id) {
+      const c = CONTACTS.find(x => x.id === id);
+      if (c) {
+        state.level = c.levelPreset;
+        state.showContacts = true;
+        document.getElementById('chk-contacts').checked = true;
+        flyTo(c.cam, null);
+      }
+    }
+    updateElevBadge();
+    updateButtonStyles();
+    renderContactList();
+  }
+
+  function updateElevBadge() {
+    const titleEl = document.getElementById('elev-title');
+    const rangeEl = document.getElementById('elev-range');
+    const info = {
+      all:  ['Full 3D Model (All Floors)', 'Elev -1.50m (SF1/SF2) to +10.60m (Stair Penthouse)'],
+      sub:  ['Substructure & Strip Footings Cutaway', 'Elev -1.50m (SF1/SF2) to +0.95m (GF Slab-on-Grade)'],
+      gf:   ['Ground Floor Plan Cutaway', 'Elev +0.95m to +4.10m · Majlis, Dirty Kitchen, Store, Laundry, SW Maid'],
+      ff:   ['First Floor Plan Cutaway', 'Elev +4.30m to +7.50m · Dresser, 3 Dropped-Slab Baths, NE Bed Exp, Pantry'],
+      roof: ['Roof Slabs, Parapets & Flashing', 'Elev +7.70m (HCS 150 Roof) to +8.70m (Parapet) + SW Roof +4.30m']
+    }[state.level];
+    titleEl.textContent = info[0];
+    rangeEl.textContent = info[1];
+  }
+
+  function updateButtonStyles() {
+    document.querySelectorAll('.lvl-btn').forEach(b => {
+      const on = b.dataset.level === state.level;
+      b.style.background = on ? 'var(--primary)' : 'transparent';
+      b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+    });
+    document.querySelectorAll('.old-btn').forEach(b => {
+      const on = b.dataset.old === state.oldMode;
+      b.style.background = on ? 'var(--primary)' : 'transparent';
+      b.style.color = on ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+    });
+    document.querySelectorAll('.cam-btn').forEach(b => {
+      const on = b.dataset.cam === state.activeCamKey;
+      b.style.background = on ? 'var(--primary)' : 'transparent';
+      b.style.color = on ? 'var(--primary-foreground)' : 'var(--foreground)';
+    });
+    document.querySelectorAll('.cat-btn').forEach(b => {
+      const on = b.dataset.cat === state.filterCat;
+      b.style.background = on ? 'var(--primary)' : 'transparent';
+      b.style.color = on ? 'var(--primary-foreground)' : 'var(--muted-foreground)';
+      b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+    });
+    document.getElementById('btn-proj').textContent = state.isOrtho ? 'Isometric' : 'Perspective';
+  }
+
+  // Event Listeners for Controls
+  document.querySelectorAll('.lvl-btn').forEach(b => b.addEventListener('click', () => {
+    state.level = b.dataset.level;
+    updateElevBadge();
+    updateButtonStyles();
+  }));
+  document.querySelectorAll('.old-btn').forEach(b => b.addEventListener('click', () => {
+    state.oldMode = b.dataset.old;
+    updateButtonStyles();
+  }));
+  document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.cam;
+    if (key === 'sub') state.level = 'sub';
+    else if (state.level === 'sub' && key !== 'sub') state.level = 'all';
+    flyTo(CAM_PRESETS[key], key);
+    updateElevBadge();
+    updateButtonStyles();
+  }));
+  document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
+    state.filterCat = b.dataset.cat;
+    updateButtonStyles();
+    renderContactList();
+  }));
+
+  document.getElementById('rng-explode').addEventListener('input', (e) => {
+    state.explode = Number(e.target.value) / 100;
+  });
+  document.getElementById('chk-struct').addEventListener('change', (e) => {
+    state.showStruct = e.target.checked;
+  });
+  document.getElementById('chk-contacts').addEventListener('change', (e) => {
+    state.showContacts = e.target.checked;
+  });
+  document.getElementById('chk-labels').addEventListener('change', (e) => {
+    state.showLabels = e.target.checked;
+  });
+  document.getElementById('btn-proj').addEventListener('click', () => {
+    state.isOrtho = !state.isOrtho;
+    updateButtonStyles();
+  });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    state.selectedContact = null;
+    state.level = 'all';
+    state.explode = 0;
+    document.getElementById('rng-explode').value = 0;
+    state.oldMode = 'ghost';
+    flyTo(CAM_PRESETS.overview, 'overview');
+    updateElevBadge();
+    updateButtonStyles();
+    renderContactList();
+  });
+  clearSelBtn.addEventListener('click', () => selectContact(null));
+
+  // Mobile Drawer toggle
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('btn-drawer').addEventListener('click', () => {
+    sidebar.classList.toggle('translate-x-full');
+  });
+  document.getElementById('btn-close-drawer').addEventListener('click', () => {
+    sidebar.classList.add('translate-x-full');
+  });
+
+  // =========================================================================
+  // 7. POINTER ORBIT / PAN / ZOOM INTERACTION
+  // =========================================================================
+
+  const vp = document.getElementById('viewport');
+  let dragMode = null; // 'orbit' | 'pan'
+  let lastPtr = { x: 0, y: 0 };
+  let pinchDist = null;
+  const pointers = new Map();
+
+  vp.addEventListener('contextmenu', e => e.preventDefault());
+  vp.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.contact-pin') || e.target.closest('button')) return;
+    vp.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    state.camGoal = null;
+    state.activeCamKey = null;
+    if (pointers.size === 1) {
+      dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+      lastPtr = { x: e.clientX, y: e.clientY };
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  vp.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist) {
+        state.cam.dist = Math.max(7, Math.min(62, state.cam.dist * (pinchDist / d)));
+      }
+      pinchDist = d;
+      return;
+    }
+
+    const dx = e.clientX - lastPtr.x;
+    const dy = e.clientY - lastPtr.y;
+    lastPtr = { x: e.clientX, y: e.clientY };
+
+    if (dragMode === 'orbit') {
+      state.cam.yaw -= dx * 0.0075;
+      state.cam.pitch = Math.max(-0.22, Math.min(1.52, state.cam.pitch + dy * 0.0075));
+    } else if (dragMode === 'pan') {
+      const speed = state.cam.dist * 0.0018;
+      const cosY = Math.cos(state.cam.yaw), sinY = Math.sin(state.cam.yaw);
+      state.cam.target[0] += (dx * cosY - dy * sinY * 0.5) * speed;
+      state.cam.target[2] += (dx * sinY + dy * cosY * 0.5) * speed;
+      state.cam.target[1] += dy * speed * 0.65;
+    }
+  });
+
+  const endPtr = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchDist = null;
+    if (pointers.size === 0) dragMode = null;
+  };
+  vp.addEventListener('pointerup', endPtr);
+  vp.addEventListener('pointercancel', endPtr);
+
+  vp.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.camGoal = null;
+    const factor = e.deltaY > 0 ? 1.09 : 0.92;
+    state.cam.dist = Math.max(7, Math.min(62, state.cam.dist * factor));
+  }, { passive: false });
+
+  // =========================================================================
+  // 8. THEME SYNC & DRAW LOOP
+  // =========================================================================
+
+  let themeColors = { bg: [0.09, 0.11, 0.15], text: '#e2e8f0', muted: '#94a3b8', pillBg: 'rgba(15,23,42,0.78)' };
+  function syncTheme() {
+    const isLight = document.documentElement.classList.contains('light') ||
+      (getComputedStyle(document.documentElement).getPropertyValue('--background') || '').includes('255') ||
+      (getComputedStyle(document.body).backgroundColor || '').match(/rgb\((\d+)/)?.[1] > 180;
+    if (isLight) {
+      themeColors = {
+        bg: [0.95, 0.96, 0.98],
+        text: '#0f172a',
+        muted: '#475569',
+        pillBg: 'rgba(255,255,255,0.86)'
+      };
+    } else {
+      themeColors = {
+        bg: [0.08, 0.10, 0.14],
+        text: '#f1f5f9',
+        muted: '#94a3b8',
+        pillBg: 'rgba(15,23,42,0.82)'
+      };
+    }
+  }
+  syncTheme();
+  window.addEventListener('themechange', syncTheme);
+
+  function resizeCanvases() {
+    const rect = vp.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
+    if (glCanvas.width !== w || glCanvas.height !== h) {
+      glCanvas.width = w; glCanvas.height = h;
+      hudCanvas.width = w; hudCanvas.height = h;
+    }
+    return { cssW: rect.width, cssH: rect.height, dpr };
+  }
+
+  function drawMeshFaces(mesh, mvp, yOff, alpha = 1.0, glowTint = [1, 1, 1], glowAmt = 0.0) {
+    if (!mesh || !mesh.vCount) return;
+    gl.useProgram(progMesh);
+    gl.uniformMatrix4fv(locMesh.uMVP, false, mvp);
+    gl.uniform3f(locMesh.uOffset, 0, yOff, 0);
+    gl.uniform3f(locMesh.uSunDir, 0.56, 0.72, -0.41);
+    gl.uniform1f(locMesh.uAlphaMult, alpha);
+    gl.uniform3f(locMesh.uGlowTint, glowTint[0], glowTint[1], glowTint[2]);
+    gl.uniform1f(locMesh.uGlowAmt, glowAmt);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+    gl.enableVertexAttribArray(locMesh.aPos);
+    gl.vertexAttribPointer(locMesh.aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+    gl.enableVertexAttribArray(locMesh.aNorm);
+    gl.vertexAttribPointer(locMesh.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.colBuf);
+    gl.enableVertexAttribArray(locMesh.aCol);
+    gl.vertexAttribPointer(locMesh.aCol, 4, gl.FLOAT, false, 0, 0);
+
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.vCount);
+  }
+
+  function drawMeshEdges(mesh, mvp, yOff, alpha = 1.0) {
+    if (!mesh || !mesh.eCount) return;
+    gl.useProgram(progLine);
+    gl.uniformMatrix4fv(locLine.uMVP, false, mvp);
+    gl.uniform3f(locLine.uOffset, 0, yOff, 0);
+    gl.uniform1f(locLine.uAlphaMult, alpha);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.ePosBuf);
+    gl.enableVertexAttribArray(locLine.aPos);
+    gl.vertexAttribPointer(locLine.aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.eColBuf);
+    gl.enableVertexAttribArray(locLine.aCol);
+    gl.vertexAttribPointer(locLine.aCol, 4, gl.FLOAT, false, 0, 0);
+
+    gl.drawArrays(gl.LINES, 0, mesh.eCount);
+  }
+
+  const compassNeedle = document.getElementById('compass-needle');
+
+  function frame(nowMs) {
+    const t = nowMs * 0.001;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 4.5);
+
+    // Smooth camera interpolation toward preset/contact goal
+    if (state.camGoal) {
+      const k = 0.12;
+      // Shortest angle wrap for yaw
+      let dyaw = state.camGoal.yaw - state.cam.yaw;
+      while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+      while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      state.cam.yaw += dyaw * k;
+      state.cam.pitch += (state.camGoal.pitch - state.cam.pitch) * k;
+      state.cam.dist += (state.camGoal.dist - state.cam.dist) * k;
+      for (let i = 0; i < 3; i++) {
+        state.cam.target[i] += (state.camGoal.target[i] - state.cam.target[i]) * k;
+      }
+      if (Math.abs(dyaw) < 0.002 && Math.abs(state.camGoal.pitch - state.cam.pitch) < 0.002 &&
+          Math.abs(state.camGoal.dist - state.cam.dist) < 0.03) {
+        state.camGoal = null;
+      }
+    }
+
+    const { cssW, cssH, dpr } = resizeCanvases();
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(themeColors.bg[0], themeColors.bg[1], themeColors.bg[2], 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // Camera position from spherical orbit
+    const cosP = Math.cos(state.cam.pitch), sinP = Math.sin(state.cam.pitch);
+    const sinY = Math.sin(state.cam.yaw),   cosY = Math.cos(state.cam.yaw);
+    const eye = [
+      state.cam.target[0] + state.cam.dist * cosP * sinY,
+      state.cam.target[1] + state.cam.dist * sinP,
+      state.cam.target[2] - state.cam.dist * cosP * cosY
+    ];
+
+    const aspect = cssW / Math.max(1, cssH);
+    const proj = state.isOrtho
+      ? mat4Ortho(state.cam.dist * 0.48 * aspect, state.cam.dist * 0.48, -120, 220)
+      : mat4Perspective(40 * Math.PI / 180, aspect, 0.4, 240);
+    const view = mat4LookAt(eye, state.cam.target, [0, 1, 0]);
+    const mvp = mat4Mul(proj, view);
+
+    // Rotate compass needle to match camera yaw (Plan North = -Z)
+    compassNeedle.setAttribute('transform', `rotate(${(180 - state.cam.yaw * 180 / Math.PI).toFixed(1)})`);
+
+    const offSub  = getExplodeOffset('sub');
+    const offGF   = getExplodeOffset('gf');
+    const offFF   = getExplodeOffset('ff');
+    const offRoof = getExplodeOffset('roof');
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.0, 1.0);
+
+    // --- PASS 1: OPAQUE GEOMETRY ---
+    gl.depthMask(true);
+
+    // Extension Floors
+    if (isLayerVisible('sub'))  drawMeshFaces(meshSub, mvp, offSub);
+    if (isLayerVisible('gf')) {
+      drawMeshFaces(meshGF, mvp, offGF);
+      if (state.showStruct) drawMeshFaces(meshStructGF, mvp, offGF);
+    }
+    if (isLayerVisible('ff')) {
+      drawMeshFaces(meshFF, mvp, offFF);
+      if (state.showStruct) drawMeshFaces(meshStructFF, mvp, offFF);
+    }
+    if (isLayerVisible('roof')) drawMeshFaces(meshRoof, mvp, offRoof);
+
+    // Existing Villa Solid mode
+    if (state.oldMode === 'solid') {
+      if (isLayerVisible('gf'))   drawMeshFaces(meshOldSolid.gf, mvp, offGF);
+      if (isLayerVisible('ff'))   drawMeshFaces(meshOldSolid.ff, mvp, offFF);
+      if (isLayerVisible('roof')) drawMeshFaces(meshOldSolid.rf, mvp, offRoof);
+    }
+
+    // Contact Solid Structural Frames / Lintels / Dowels / Flashing Bands
+    if (state.showContacts) {
+      for (const c of CONTACTS) {
+        const cm = contactMeshes[c.id];
+        if (!isLayerVisible(cm.level)) continue;
+        const isSel = state.selectedContact === c.id;
+        const dim = state.selectedContact && !isSel;
+        const yOff = getExplodeOffset(cm.level);
+        drawMeshFaces(cm.solid, mvp, yOff, dim ? 0.25 : 1.0, [1, 1, 1], isSel ? 0.28 * pulse : 0.0);
+      }
+    }
+
+    // --- PASS 2: CRISP CAD EDGES & GRIDLINES ---
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    if (state.showLabels) drawMeshEdges(meshGrid, mvp, 0);
+    if (isLayerVisible('sub'))  drawMeshEdges(meshSub, mvp, offSub);
+    if (isLayerVisible('gf')) {
+      drawMeshEdges(meshGF, mvp, offGF);
+      if (state.showStruct) drawMeshEdges(meshStructGF, mvp, offGF);
+    }
+    if (isLayerVisible('ff')) {
+      drawMeshEdges(meshFF, mvp, offFF);
+      if (state.showStruct) drawMeshEdges(meshStructFF, mvp, offFF);
+    }
+    if (isLayerVisible('roof')) drawMeshEdges(meshRoof, mvp, offRoof);
+
+    if (state.oldMode !== 'hide') {
+      const oldMesh = state.oldMode === 'solid' ? meshOldSolid : meshOldGhost;
+      if (isLayerVisible('sub'))  drawMeshEdges(meshSubOld, mvp, offSub, 0.55);
+      if (isLayerVisible('gf'))   drawMeshEdges(oldMesh.gf, mvp, offGF);
+      if (isLayerVisible('ff'))   drawMeshEdges(oldMesh.ff, mvp, offFF);
+      if (isLayerVisible('roof')) drawMeshEdges(oldMesh.rf, mvp, offRoof);
+    }
+
+    // --- PASS 3: TRANSLUCENT SITE, OLD VILLA X-RAY & GLOWING CONTACT SEAMS ---
+    gl.depthMask(false);
+    drawMeshFaces(meshSite, mvp, 0);
+    drawMeshEdges(meshSite, mvp, 0);
+
+    if (state.oldMode === 'ghost') {
+      if (isLayerVisible('sub'))  drawMeshFaces(meshSubOld, mvp, offSub, 0.7);
+      if (isLayerVisible('gf'))   drawMeshFaces(meshOldGhost.gf, mvp, offGF);
+      if (isLayerVisible('ff'))   drawMeshFaces(meshOldGhost.ff, mvp, offFF);
+      if (isLayerVisible('roof')) drawMeshFaces(meshOldGhost.rf, mvp, offRoof);
+    }
+
+    if (state.showContacts) {
+      for (const c of CONTACTS) {
+        const cm = contactMeshes[c.id];
+        if (!isLayerVisible(cm.level)) continue;
+        const isSel = state.selectedContact === c.id;
+        const dim = state.selectedContact && !isSel;
+        const yOff = getExplodeOffset(cm.level);
+        const alpha = dim ? 0.14 : (isSel ? 0.78 + 0.22 * pulse : 0.72);
+        drawMeshFaces(cm.glow, mvp, yOff, alpha, c.rgb, isSel ? 0.35 * pulse : 0.08);
+        drawMeshEdges(cm.solid, mvp, yOff, dim ? 0.18 : 0.9);
+        drawMeshEdges(cm.glow,  mvp, yOff, dim ? 0.18 : 0.85);
+      }
+    }
+    gl.depthMask(true);
+
+    // --- PASS 4: 2D HUD OVERLAY (GRID BUBBLES, ROOM LABELS, PIN LEADERS) ---
+    hud.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hud.clearRect(0, 0, cssW, cssH);
+
+    if (state.showLabels) {
+      hud.font = '600 12px system-ui, -apple-system, sans-serif';
+      hud.textAlign = 'center';
+      hud.textBaseline = 'middle';
+
+      // ARI Grid Bubbles along North & West edges
+      for (const gx of GRIDS_X) {
+        const p = projectPoint(mvp, [gx.x, 0.05, -2.0], cssW, cssH);
+        if (!p || p.x < 10 || p.x > cssW - 10 || p.y < 10 || p.y > cssH - 10) continue;
+        hud.beginPath();
+        hud.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        hud.fillStyle = themeColors.pillBg;
+        hud.fill();
+        hud.strokeStyle = themeColors.muted;
+        hud.lineWidth = 1;
+        hud.stroke();
+        hud.fillStyle = themeColors.text;
+        hud.fillText(gx.label, p.x, p.y + 0.5);
+      }
+      for (const gz of GRIDS_Z) {
+        const p = projectPoint(mvp, [-2.2, 0.05, gz.z], cssW, cssH);
+        if (!p || p.x < 10 || p.x > cssW - 10 || p.y < 10 || p.y > cssH - 10) continue;
+        hud.beginPath();
+        hud.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        hud.fillStyle = themeColors.pillBg;
+        hud.fill();
+        hud.strokeStyle = themeColors.muted;
+        hud.lineWidth = 1;
+        hud.stroke();
+        hud.fillStyle = themeColors.text;
+        hud.fillText(gz.label, p.x, p.y + 0.5);
+      }
+
+      // Room Labels filtered by active level
+      hud.font = '600 12px system-ui, -apple-system, sans-serif';
+      for (const rl of ROOM_LABELS) {
+        const show =
+          (state.level === 'all' && (rl.lvl === 'gf' || rl.lvl === 'all')) ||
+          (state.level === rl.lvl) ||
+          (state.level === 'roof' && rl.lvl === 'roof');
+        if (!show) continue;
+        const yOff = getExplodeOffset(rl.lvl === 'all' ? 'gf' : rl.lvl);
+        const p = projectPoint(mvp, [rl.x, rl.y + yOff, rl.z], cssW, cssH);
+        if (!p || p.x < 24 || p.x > cssW - 24 || p.y < 24 || p.y > cssH - 24) continue;
+        const tw = hud.measureText(rl.text).width + 10;
+        hud.fillStyle = themeColors.pillBg;
+        hud.beginPath();
+        hud.roundRect(p.x - tw / 2, p.y - 9, tw, 18, 5);
+        hud.fill();
+        hud.fillStyle = rl.muted ? themeColors.muted : themeColors.text;
+        hud.fillText(rl.text, p.x, p.y + 0.5);
+      }
+    }
+
+    // Update 3D Contact Pin DOM positions + draw crisp leader lines
+    for (const c of CONTACTS) {
+      const el = pinEls[c.id];
+      const cm = contactMeshes[c.id];
+      if (!state.showContacts || !isLayerVisible(cm.level)) {
+        el.style.display = 'none';
+        continue;
+      }
+      const yOff = getExplodeOffset(cm.level);
+      const anchor = [c.pin[0], c.pin[1] + yOff, c.pin[2]];
+      const topPin = [c.pin[0], c.pin[1] + yOff + 1.35, c.pin[2]];
+      const pAnchor = projectPoint(mvp, anchor, cssW, cssH);
+      const pTop = projectPoint(mvp, topPin, cssW, cssH);
+
+      if (!pAnchor || !pTop || pTop.x < 8 || pTop.x > cssW - 8 || pTop.y < 8 || pTop.y > cssH - 8) {
+        el.style.display = 'none';
+        continue;
+      }
+
+      const isSel = state.selectedContact === c.id;
+      const dim = state.selectedContact && !isSel;
+
+      // Leader line & anchor dot
+      hud.save();
+      hud.globalAlpha = dim ? 0.3 : 0.95;
+      hud.strokeStyle = c.color;
+      hud.lineWidth = isSel ? 2.2 : 1.5;
+      hud.beginPath();
+      hud.moveTo(pAnchor.x, pAnchor.y);
+      hud.lineTo(pTop.x, pTop.y);
+      hud.stroke();
+      hud.beginPath();
+      hud.arc(pAnchor.x, pAnchor.y, isSel ? 5 : 3.5, 0, Math.PI * 2);
+      hud.fillStyle = c.color;
+      hud.fill();
+      hud.strokeStyle = '#ffffff';
+      hud.lineWidth = 1.2;
+      hud.stroke();
+      hud.restore();
+
+      el.style.display = 'flex';
+      el.style.left = `${pTop.x.toFixed(1)}px`;
+      el.style.top  = `${pTop.y.toFixed(1)}px`;
+      el.classList.toggle('active', isSel);
+      el.classList.toggle('dimmed', Boolean(dim));
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // Initial UI sync & start loop
+  updateElevBadge();
+  updateButtonStyles();
+  renderContactList();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
